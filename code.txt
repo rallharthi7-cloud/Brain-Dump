@@ -111,6 +111,10 @@ function upsert_(req) {
     const name = SECTION_NAMES[o.section] || '🧠';
     pushSend_([{ to: 'not:' + who, title: '🧠 ' + (who || 'وحدة منكم') + ' أضافت تذكير', body: name + '\n' + o.title + (o.photos ? ' 📷' : '') }]);
   }
+  if (cur && !cur.done && o.done && !req.quiet) {
+    const name2 = SECTION_NAMES[o.section] || '🧠';
+    pushSend_([{ to: 'not:' + who, title: '✓ ' + (who || 'وحدة منكم') + ' خلّصت', body: name2 + '\n' + o.title }]);
+  }
   return { ok: true, item: clean_(o) };
 }
 function del_(req) {
