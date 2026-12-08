@@ -170,7 +170,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08k";
+const BUILD = "2026-12-08l";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -217,7 +217,7 @@ function dayLabel(ms){
   if(diff > 1 && diff < 7) return DAYS[d.getDay()];
   return DAYS[d.getDay()] + " " + ar(d.getDate() + "/" + (d.getMonth() + 1));
 }
-function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
+function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms || 2600); }
 const repLabel = r => (REPEATS.find(x => x[0] === r) || ["",""])[1];
 
 /* نفس حساب السيرفر: وقت التنبيه الجاي */
@@ -567,7 +567,7 @@ async function pasteApi(){ try{ $("s_api").value = (await navigator.clipboard.re
 async function saveApi(){
   const v = $("s_api").value.trim();
   if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(v)){ toast("الرابط لازم يبدأ بـ script.google.com وينتهي بـ exec"); return; }
-  const had = apiUrl(); store.set("api", v);
+  const had = apiUrl(); store.set("api", v); store.set("vapidKey", ""); if(v) loadVapid();
   if(v && !had && ITEMS.length){ ITEMS.forEach(it => { it.photos = String(it.photos || "").split(",").filter(x => x && !x.startsWith("local")).join(","); OUTBOX.push({action:"upsert", item: it, quiet: true}); }); save(); }
   toast(v ? "انربط ✓" : "انفك الربط"); closeSheet(); sync(); if(v) postApiToSW();
 }
@@ -579,24 +579,28 @@ const pushOn = () => pushOK() && Notification.permission === "granted" && store.
 const b64ToU8 = s => { s = s.replace(/-/g,"+").replace(/_/g,"/"); s += "=".repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", {scope: "./"}).then(() => postApiToSW()).catch(() => {});
 async function postApiToSW(){ try{ const r = await navigator.serviceWorker.ready; if(r.active && apiUrl()) r.active.postMessage({api: apiUrl(), who: me()}); }catch(e){} }
+async function loadVapid(){ try{ if(!apiUrl()) return ""; const j = await (await fetch(apiUrl() + "?action=vapid&t=" + Date.now())).json(); if(j.key){ store.set("vapidKey", j.key); return j.key; } throw new Error(j.error || "no key"); }catch(e){ PUSHERR = "vapid: " + (e.message || e); return ""; } }
+let PUSHERR = "";
 async function enablePush(){
   if(!pushOK()){ toast(isStandalone() ? "جوالك ما يدعم التنبيهات، حدّثي الآيفون" : "افتحي التطبيق من أيقونته بالشاشة الرئيسية أول"); return; }
   if(!apiUrl()){ toast("اربطي التطبيق بقوقل شيت أول"); openSettings(); return; }
+  let step = "perm";
   try{
+    const keyP = store.get("vapidKey", "") ? Promise.resolve(store.get("vapidKey", "")) : loadVapid();
     const perm = await Notification.requestPermission();
     if(perm !== "granted"){ toast("ما انسمح. فعّليها من إعدادات الآيفون ← الإشعارات ← Brain Dump"); return; }
-    await postApiToSW();
-    const reg = await navigator.serviceWorker.ready;
-    const j = await (await fetch(apiUrl() + "?action=vapid&t=" + Date.now())).json();
-    if(!j.key) throw new Error("no key");
-    let sub = await reg.pushManager.getSubscription();
-    if(sub && store.get("pushKey", "") !== j.key){ await sub.unsubscribe(); sub = null; }
-    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToU8(j.key)});
-    await call({action:"pushsub", sub: sub.toJSON(), who: me(), device: navigator.userAgent.slice(0, 80)});
-    store.set("pushKey", j.key); store.set("pushOn", true); store.set("pushAt", Date.now());
+    step = "sw"; const reg = await navigator.serviceWorker.ready;
+    step = "key"; const key = await keyP; if(!key) throw new Error(PUSHERR || "no key");
+    step = "sub"; let sub = await reg.pushManager.getSubscription();
+    if(sub && store.get("pushKey", "") !== key){ await sub.unsubscribe(); sub = null; }
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToU8(key)});
+    step = "save"; await call({action:"pushsub", sub: sub.toJSON(), who: me(), device: navigator.userAgent.slice(0, 80)});
+    store.set("pushKey", key); store.set("pushOn", true); store.set("pushAt", Date.now());
+    postApiToSW();
     toast("🔔 تفعلت ✓"); closeSheet(); render();
-  }catch(e){ toast("ما ضبط التفعيل، جربي مرة ثانية"); }
+  }catch(e){ toast("ما ضبط التفعيل (" + step + ": " + String(e.message || e).slice(0, 60) + ")", 9000); }
 }
+if(apiUrl() && !store.get("vapidKey", "")) loadVapid();
 async function testPush(){ try{ const j = await call({action:"pushtest", who: me()}); toast(j.sent ? "انرسل، بيوصلك خلال ثواني ✓" : "ما فيه جوال مسجل، فعّلي التنبيهات أول"); }catch(e){ toast("ما وصلت لقوقل شيت"); } }
 async function refreshPushSub(){ try{
   if(!pushOn() || !apiUrl()) return; await postApiToSW();
