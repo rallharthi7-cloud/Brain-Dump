@@ -43,6 +43,10 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .iconbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:0 2px 8px rgba(60,40,70,.07);font-size:20px;display:grid;place-items:center}
 .hello{font-size:15px;color:var(--muted);margin:-4px 0 14px}
 .hello b{color:var(--ink)}
+.s-says{display:flex;gap:10px;align-items:flex-end;margin:0 0 16px}
+.s-says .av{font-size:40px;line-height:1;flex:none}
+.s-says .bub{flex:1;background:#fff;border-radius:20px 20px 6px 20px;padding:12px 14px;font-size:16px;font-weight:600;color:#2F6FA8;box-shadow:0 4px 14px rgba(74,159,219,.15);line-height:1.6}
+.s-says .bub small{display:block;font-size:12px;color:#7FA9CC;font-weight:600}
 .quote{background:linear-gradient(135deg,#F3E9F7,#FBEFF4);border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:16px;font-weight:600;color:#6B4585;text-align:center;line-height:1.6}
 /* cards */
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 12px rgba(60,40,70,.06);margin-bottom:12px}
@@ -171,7 +175,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08p";
+const BUILD = "2026-12-08q";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -324,7 +328,7 @@ function topBar(){
     <button class="iconbtn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button></div>`;
 }
 const openCount = k => ITEMS.filter(i => i.section === k && !i.done).length;
-const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "سلطان يقول: ابتسموا 👶🏻💙", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
+const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "ابتسمي، الابتسامة تعدي 😄", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
 const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[n % QUOTES.length]; };
 function homePage(){
   const wk = Date.now() + 7 * 864e5;
@@ -386,6 +390,8 @@ function ages(){
 const dd = d => d === 1 ? "يوم" : d === 2 ? "يومين" : ar(d) + (d >= 3 && d <= 10 ? " أيام" : " يوم");
 function fmtMD(x){ const m = x.m === 1 ? "شهر" : x.m === 2 ? "شهرين" : ar(x.m) + (x.m <= 10 ? " شهور" : " شهر"); return x.m ? m + (x.d ? " و" + dd(x.d) : "") : dd(x.d); }
 function ageShort(){ const a = ages(); return a ? "عمره " + a.real : ""; }
+const SQUOTES = ["{w}، أنا فخور فيك، تسوين أشياء كثير وأنا شايفك 💙", "{w}، لا تتعبين نفسك زيادة، أنا أبيك مرتاحة 💙", "صباح الخير يا {w}! أنا كبرت اليوم شوي، وأنتِ بعد صرتي أقوى 💪🏻", "{w}، ابتسمي، أنا أحب ضحكتك 😄", "{w}، كل شي بيكون تمام، أنا هنا 💙", "اشربي موية يا {w}، أنا شربت حليبي 🍼", "{w}، إذا تعبتي تعالي شمّيني، أنا أصلّح المزاج 👶🏻", "{w}، أنتِ أحلى وحدة بعالمي 💙", "{w}، شوي شوي، حتى أنا أتعلم شوي شوي ✨", "{w}، اليوم يومنا، خلّيه حلو 💙", "أنا صغير بس أحس فيك يا {w}، شكراً على كل شي 💙", "{w}، نامي زين الليلة، وأنا بحاول أنام بعد 😴", "{w}، لا تحاتين، الله معنا 💙", "{w}، تذكرين أول مرة شفتيني؟ كنت صغنون، وأنتِ كنتي قوية 💙", "{w}، أبيك تفرحين اليوم بشي صغير 🌸", "{w}، ترى أنا أحبك حتى وأنا أصيح 😅💙", "{w}، خذي استراحة، وأنا بلعب بأصابعي شوي 👶🏻", "{w}، كل ما تضمّيني أنسى كل شي 💙", "{w}، أنتِ بطلتي 🦸🏻\u200d♀️", "{w}، يلا خلّصي اللي عليك وتعالي نلعب ⭐", "{w}، الحمدلله على كل شي، وأولها أنتم 💙", "{w}، أنا أكبر كل يوم بفضلكم 🌱", "{w}، لا تقارنين نفسك بأحد، أنتِ الأحلى عندي 💙", "{w}، شكراً إنك دايم موجودة 💙", "{w}، اليوم بسوي لك أحلى ابتسامة، استعدّي 😄", "{w}، صبرك علي بيطلع بطل إن شاء الله 💙", "{w}، ارتاحي شوي، الدنيا ما بتطير ☁️", "{w}، أنا وأنتِ فريق 💙", "{w}، لو أقدر أتكلم كان قلت لك: أحبك وايد 💙", "{w}، كل يوم معك مغامرة حلوة ⭐"];
+const sultanSays = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 3; return SQUOTES[n % SQUOTES.length].replace(/\{w\}/g, me() === "رهف" ? "ماما" : "خالتي"); };
 function sultanPage(){
   const a = ages() || {real: "—", corr: "—"};
   const today = ITEMS.filter(i => /^s_/.test(i.section) && dueToday(i)).sort(byNext);
@@ -393,6 +399,7 @@ function sultanPage(){
     <div class="s-hero"><div class="s-ill">👶🏻</div><div class="cloud" style="left:84px;top:6px;font-size:34px">☁️</div>
       <h2>Our Sultani World</h2><div class="sub">عالم بيبي سلطان لماما رهف وخاله رنا 💙</div>
       <div class="ages"><div class="age"><small>🎂 عمره</small><b>${a.real}</b></div><div class="age"><small>🍼 عمره المصحح</small><b>${a.corr}</b></div></div></div>` +
+    `<div class="s-says"><div class="av">👶🏻</div><div class="bub"><small>سلطان يقول:</small>${esc(sultanSays())}</div></div>` +
     (today.length ? `<div class="sec-title">⏰ اليوم لسلطان <span>${ar(today.length)}</span></div>` + today.map(itemHTML).join("") : "") +
     `<div class="sec-title">عالمه</div><div class="grid">` +
     SSECTIONS.map(s => { const c = openCount(s.k); return `<button class="tile" onclick="go('sec',{k:'${s.k}'})"><div class="em">${s.e}</div><b>${s.n}</b><div class="cnt ${c ? "" : "zero"}">${ar(c)}</div></button>`; }).join("") +
