@@ -175,7 +175,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08q";
+const BUILD = "2026-12-08r";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -227,7 +227,8 @@ function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add(
 const repLabel = r => (REPEATS.find(x => x[0] === r) || ["",""])[1];
 
 /* نفس حساب السيرفر: وقت التنبيه الجاي */
-function computeNext(it, after){
+function computeNext(it, after){ const r = rawNext(it, after); if(r && new Date(r).getHours() < 9){ const d = new Date(r); d.setHours(9, 0, 0, 0); return d.getTime(); } return r; }
+function rawNext(it, after){
   if(it.done) return 0;
   const step = STEP[it.repeat] || 0, isDay = /^[dw]/.test(it.repeat || "");
   let base;

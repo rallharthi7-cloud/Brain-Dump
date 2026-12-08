@@ -46,7 +46,12 @@ function writeRow_(o) {
 function clean_(o) { const c = {}; COLS.forEach(function (k) { c[k] = o[k]; }); return c; }
 
 /* وقت التذكير الجاي (بالملي ثانية) أو 0 إذا ما فيه */
-function computeNext_(it, after) {
+/* وقت النوم: من ١٢ الليل لين ٩ الصبح ما يطلع أي تنبيه، يتأجل لـ ٩ الصبح */
+const WAKE_H = 9;
+function quiet_(ms) { return Number(Utilities.formatDate(new Date(ms), TZ, 'H')) < WAKE_H; }
+function wake_(ms) { return at_(ymd_(ms), (WAKE_H < 10 ? '0' : '') + WAKE_H + ':00'); }
+function computeNext_(it, after) { const r = rawNext_(it, after); return r && quiet_(r) ? wake_(r) : r; }
+function rawNext_(it, after) {
   if (it.done) return 0;
   const step = STEP[it.repeat] || 0, isDay = /^[dw]/.test(it.repeat);
   let base;
@@ -151,6 +156,9 @@ function tick() {
   const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
   try {
     const now = Date.now(), notes = [];
+    if (quiet_(now)) return;
+    const pr = PropertiesService.getScriptProperties(), def = JSON.parse(pr.getProperty('DEFER') || '[]');
+    if (def.length) { pr.deleteProperty('DEFER'); notes.push.apply(notes, def); }
     readAll_().forEach(function (it) {
       if (it.done || !it.next || it.next > now + 60000) return;
       const name = SECTION_NAMES[it.section] || '🧠';
@@ -199,7 +207,12 @@ function pushSub_(req) {
 /* يحفظ نص التنبيه بالشيت ويرسل "دقّة" لكل جوال معني، والجوال يسحب النص */
 function pushSend_(notes) {
   if (!notes.length) return 0;
-  const q = pushQSheet_(), now = Date.now();
+  const now = Date.now();
+  if (quiet_(now)) { // وقت نوم: نأجلها لـ ٩ الصبح
+    const pr = PropertiesService.getScriptProperties(), d = JSON.parse(pr.getProperty('DEFER') || '[]');
+    pr.setProperty('DEFER', JSON.stringify(d.concat(notes).slice(-30))); return 0;
+  }
+  const q = pushQSheet_();
   notes.forEach(function (n, i) { q.appendRow([Utilities.getUuid().slice(0, 8), now + i, n.to || 'all', n.title, n.body]); });
   if (q.getLastRow() > 400) q.deleteRows(2, q.getLastRow() - 250);
   const sh = pushSubsSheet_(), vals = sh.getDataRange().getValues();
