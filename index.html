@@ -170,7 +170,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08l";
+const BUILD = "2026-12-08m";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -243,7 +243,7 @@ async function call(body){
   const r = await fetch(apiUrl(), {method:"POST", body: JSON.stringify(body)});
   const j = await r.json(); if(!j.ok) throw new Error(j.error || "خطأ"); return j;
 }
-let busy = false;
+let busy = false, SYNCERR = "";
 async function sync(){
   if(!apiUrl() || busy) return; busy = true;
   try{
@@ -254,8 +254,9 @@ async function sync(){
       OUTBOX.shift(); save();
     }
     const r = await fetch(apiUrl() + "?action=all&t=" + Date.now()); const j = await r.json();
-    if(j.ok){ if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; }
-  }catch(e){ syncState = navigator.onLine ? "err" : "off"; }
+    if(j.ok){ SYNCERR = ""; if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; }
+    else { syncState = "err"; SYNCERR = "all: " + (j.error || "?"); }
+  }catch(e){ syncState = navigator.onLine ? "err" : "off"; SYNCERR = (OUTBOX.length ? "save: " : "read: ") + String(e.message || e).slice(0, 80); }
   busy = false; if(!$("sheet").classList.contains("on")) render(); else renderSyncOnly();
 }
 function queue(op){ OUTBOX.push(op); save(); sync(); }
@@ -292,7 +293,7 @@ function goTab(p, k){ if(p === "home"){ VIEW = {p:"home"}; document.body.classLi
 function renderSyncOnly(){ const s = document.querySelector(".sync"); if(s) s.outerHTML = syncLine(); }
 function syncLine(){
   if(!apiUrl()) return `<div class="sync">نسخة تجربة على هالجوال بس · ${BUILD}</div>`;
-  const t = syncState === "err" ? "قوقل شيت ما رد، اضغطي هنا لإعادة المحاولة" : syncState === "off" ? "ما فيه نت، بيتزامن لحاله أول ما يرجع" :
+  const t = syncState === "err" ? "قوقل شيت ما رد، اضغطي هنا لإعادة المحاولة" + (SYNCERR ? `<br><small dir="ltr">${esc(SYNCERR)}</small>` : "") : syncState === "off" ? "ما فيه نت، بيتزامن لحاله أول ما يرجع" :
     (OUTBOX.length ? "جاري الحفظ…" : lastPull ? "متزامن ✓ " + t12(pad(new Date(lastPull).getHours()) + ":" + pad(new Date(lastPull).getMinutes())) : "جاري التحميل…");
   return `<div class="sync" onclick="sync()">${t} · ${BUILD}</div>`;
 }
