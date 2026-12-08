@@ -170,7 +170,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08m";
+const BUILD = "2026-12-08n";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -194,7 +194,8 @@ const store = {
   set(k, v){ try{ localStorage.setItem("bd_" + k, JSON.stringify(v)); }catch(e){} }
 };
 (function(){ const m = location.hash.match(/api=([^&]+)/); if(m){ store.set("api", decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname); } })();
-const apiUrl = () => store.get("api", "");
+const cleanApi = v => { const m = String(v || "").match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/); return m ? m[0] : ""; };
+const apiUrl = () => cleanApi(store.get("api", ""));
 const me = () => store.get("who", "");
 let ITEMS = store.get("items", []), OUTBOX = store.get("outbox", []);
 let VIEW = {p:"home"}, syncState = "", lastPull = store.get("lastPull", 0);
@@ -566,8 +567,8 @@ function openSettings(){
 }
 async function pasteApi(){ try{ $("s_api").value = (await navigator.clipboard.readText()).trim(); }catch(e){ toast("اضغطي مطولًا على الخانة واختاري لصق"); } }
 async function saveApi(){
-  const v = $("s_api").value.trim();
-  if(v && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(v)){ toast("الرابط لازم يبدأ بـ script.google.com وينتهي بـ exec"); return; }
+  const raw = $("s_api").value.trim(), v = cleanApi(raw);
+  if(raw && !v){ toast("الرابط لازم يبدأ بـ script.google.com وينتهي بـ exec"); return; }
   const had = apiUrl(); store.set("api", v); store.set("vapidKey", ""); if(v) loadVapid();
   if(v && !had && ITEMS.length){ ITEMS.forEach(it => { it.photos = String(it.photos || "").split(",").filter(x => x && !x.startsWith("local")).join(","); OUTBOX.push({action:"upsert", item: it, quiet: true}); }); save(); }
   toast(v ? "انربط ✓" : "انفك الربط"); closeSheet(); sync(); if(v) postApiToSW();
