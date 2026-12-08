@@ -11,7 +11,7 @@ const SULTAN = { birth: '2026-09-01', due: '2026-12-07' }; // ميلاد سلط�
 const COLS = ['id', 'section', 'title', 'note', 'date', 'time', 'repeat', 'done', 'doneBy', 'doneAt', 'by', 'created', 'updated', 'next', 'sent', 'photos'];
 const SECTION_NAMES = {
   life: '🏠 حياة', work: '💼 شغل', random: '🎲 عشوائيات', talk: '💬 سوالف إذا شفتك', series: '📺 مسلسلات نتابعها',
-  asks: '🛍️ طلبات', toto: '👩‍👧 أشياء تخص توتو', events: '🎂 مناسبات وأعياد ميلاد',
+  asks: '🛍️ طلبات', toto: '👩‍👧 أشياء تخص توتو', baba: '👨‍👧 أشياء تخص بابا', events: '🎂 مناسبات وأعياد ميلاد',
   s_doc: '💉 سلطان: تطعيمات ومواعيد دكتور', s_med: '💊 سلطان: أدوية وفيتامينات', s_food: '🍼 سلطان: أكل ورضعات',
   s_stuff: '🛒 سلطان: أغراضه', s_events: '🎉 سلطان: مناسباته', s_fun: '⭐ سلطان: أشياء نسويها معه'
 };

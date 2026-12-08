@@ -170,13 +170,13 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08n";
+const BUILD = "2026-12-08o";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
   {k:"random", e:"🎲", n:"عشوائيات", s:"عشوائيات"}, {k:"talk", e:"💬", n:"سوالف إذا شفتك", s:"سوالف"},
   {k:"series", e:"📺", n:"مسلسلات نتابعها", s:"مسلسلات"}, {k:"asks", e:"🛍️", n:"طلبات", s:"طلبات"},
-  {k:"toto", e:"👩‍👧", n:"أشياء تخص توتو", s:"توتو"}, {k:"events", e:"🎂", n:"مناسبات وأعياد ميلاد", s:"مناسبات"}
+  {k:"toto", e:"👩‍👧", n:"أشياء تخص توتو", s:"توتو"}, {k:"baba", e:"👨‍👧", n:"أشياء تخص بابا", s:"بابا"}, {k:"events", e:"🎂", n:"مناسبات وأعياد ميلاد", s:"مناسبات"}
 ];
 const SSECTIONS = [
   {k:"s_doc", e:"💉", n:"تطعيمات ومواعيد دكتور", s:"الدكتور"}, {k:"s_med", e:"💊", n:"أدوية وفيتامينات", s:"أدوية"},
