@@ -43,6 +43,7 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .iconbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:0 2px 8px rgba(60,40,70,.07);font-size:20px;display:grid;place-items:center}
 .hello{font-size:15px;color:var(--muted);margin:-4px 0 14px}
 .hello b{color:var(--ink)}
+.quote{background:linear-gradient(135deg,#F3E9F7,#FBEFF4);border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:16px;font-weight:600;color:#6B4585;text-align:center;line-height:1.6}
 /* cards */
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 12px rgba(60,40,70,.06);margin-bottom:12px}
 .banner{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;font-size:15px}
@@ -170,7 +171,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08o";
+const BUILD = "2026-12-08p";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -323,11 +324,13 @@ function topBar(){
     <button class="iconbtn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button></div>`;
 }
 const openCount = k => ITEMS.filter(i => i.section === k && !i.done).length;
+const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "سلطان يقول: ابتسموا 👶🏻💙", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
+const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[n % QUOTES.length]; };
 function homePage(){
   const wk = Date.now() + 7 * 864e5;
   const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
   const hr = new Date().getHours(), greet = hr < 12 ? "صباح الخير" : "مساء الخير";
-  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + banners() +
+  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + banners() +
     `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
     (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
     `<div class="sec-title">الأقسام</div><div class="grid">` +
