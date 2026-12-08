@@ -52,6 +52,7 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .sec-title{font-weight:700;font-size:16px;margin:20px 4px 10px;display:flex;align-items:center;justify-content:space-between}
 .sec-title span{font-weight:500;font-size:13px;color:var(--muted)}
 /* sultan entry card */
+.soon-empty{background:#fff;border-radius:18px;padding:16px;text-align:center;color:#8a7f88;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .sultan-card{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(135deg,#7FC3F0 0%,#4A9FDB 60%,#3A8AC8 100%);color:#fff;box-shadow:0 10px 26px rgba(74,159,219,.35);margin-bottom:14px;cursor:pointer}
 .sultan-card h2{margin:0;font-family:"Baloo Bhaijaan 2",var(--font);font-size:24px;font-weight:800;direction:ltr;text-align:right}
 .sultan-card p{margin:2px 0 0;font-family:"Baloo Bhaijaan 2",var(--font);font-size:15px;opacity:.95}
@@ -169,7 +170,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-08j";
+const BUILD = "2026-12-08k";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -321,15 +322,12 @@ function topBar(){
 }
 const openCount = k => ITEMS.filter(i => i.section === k && !i.done).length;
 function homePage(){
-  const today = ITEMS.filter(i => !/^s_/.test(i.section) && dueToday(i)).sort(byNext);
-  const sToday = ITEMS.filter(i => /^s_/.test(i.section) && dueToday(i)).length;
-  const sOpen = ITEMS.filter(i => /^s_/.test(i.section) && !i.done).length;
+  const wk = Date.now() + 7 * 864e5;
+  const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
   const hr = new Date().getHours(), greet = hr < 12 ? "صباح الخير" : "مساء الخير";
   return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + banners() +
-    `<div class="sultan-card" onclick="go('sultan')"><div class="deco">👶🏻</div><div class="deco2">☁️</div>
-      <h2>Our Sultani World</h2><p>عالم بيبي سلطان 💙 ${esc(ageShort())}</p>
-      <div class="go">ادخلي عالمه ←</div>${sToday ? `<div class="badge">${ar(sToday)} اليوم</div>` : sOpen ? `<div class="badge">${ar(sOpen)} تذكير</div>` : ""}</div>` +
-    (today.length ? `<div class="sec-title">⏰ اليوم <span>${ar(today.length)}</span></div>` + today.map(itemHTML).join("") : "") +
+    `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
+    (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
     `<div class="sec-title">الأقسام</div><div class="grid">` +
     SECTIONS.map((s, i) => { const c = openCount(s.k); return `<button class="tile c${i % 4}" onclick="go('sec',{k:'${s.k}'})"><div class="em">${s.e}</div><b>${s.n}</b><div class="cnt ${c ? "" : "zero"}">${ar(c)}</div></button>`; }).join("") +
     `</div>` + syncLine();
