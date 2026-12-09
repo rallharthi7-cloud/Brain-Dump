@@ -202,7 +202,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09m";
+const BUILD = "2026-12-09n";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -305,11 +305,19 @@ function bumpYearly(){
 function queue(op){ OUTBOX.push(op); save(); sync(); }
 function upsertLocal(it){ const i = ITEMS.findIndex(x => x.id === it.id); if(i > -1) ITEMS[i] = {...ITEMS[i], ...it}; else ITEMS.push(it); save(); }
 setInterval(() => { if(document.visibilityState === "visible") sync(); }, 20000);
-document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ sync(); checkVersion(); } });
+let HID_AT = 0, SPLASHED = false, PICK = {};
+/* كل فتحة للتطبيق = عبارة جديدة + ترحيبة سلطان مرة وحدة */
+function newOpen(){ SPLASHED = false; PICK = {}; }
+function freshPick(key, len){ if(PICK[key] != null && PICK[key] < len) return PICK[key];
+  let last = +(localStorage.getItem("bd_last_" + key) || -1), i = Math.floor(Math.random() * len);
+  if(len > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (len - 1))) % len;
+  localStorage.setItem("bd_last_" + key, i); return PICK[key] = i; }
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden"){ HID_AT = Date.now(); return; }
+  sync(); checkVersion(); if(HID_AT && Date.now() - HID_AT > 3000){ newOpen(); render(); } });
 
 /* ---------- عرض الصفحات ---------- */
 function sultanSplash(){
-  if($("swsplash")) return;
+  if($("swsplash") || SPLASHED) return; SPLASHED = true;
   const d = document.createElement("div"); d.id = "swsplash";
   let st = ""; for(let i = 0; i < 18; i++) st += `<span class="fs" style="left:${Math.random() * 100}%;font-size:${8 + Math.random() * 14}px;animation-duration:${1.4 + Math.random() * 1.2}s;animation-delay:${Math.random() * .6}s">${["✦","★","✧","💙","⭐"][i % 5]}</span>`;
   d.innerHTML = st + `<div class="big">👶🏻</div><div class="cr">🦀</div><h2>Our Sultani World</h2><p>أهلاً في عالم سلطعوني 💙</p>`;
@@ -379,7 +387,7 @@ async function hardRefresh(){
 }
 const openCount = k => isLog(k) ? ITEMS.filter(i => i.section === k).length : ITEMS.filter(i => i.section === k && !i.done).length;
 const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "ابتسمي، الابتسامة تعدي 😄", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
-const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[n % QUOTES.length]; };
+const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[freshPick("q", QUOTES.length)]; };
 function homePage(){
   const wk = Date.now() + 7 * 864e5;
   const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
@@ -456,9 +464,7 @@ const sultanSays = () => {
   const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 400;
   const isM = me() === "رهف", w = isM ? "ماما" : "خالة نانا";
   const pool = SQUOTES.map(q => q.replace(/\{w\}/g, w)).concat(isM ? SQ_MAMA : SQ_KHALA);
-  let i = dayHash(n, isM ? 1 : 2) % pool.length;
-  const j = dayHash(n, isM ? 2 : 1) % (SQUOTES.length + (isM ? SQ_KHALA : SQ_MAMA).length);
-  if(!isM && i === j && i < SQUOTES.length) i = (i + 7) % pool.length; // ما تطلع نفس عبارة رهف
+  const i = freshPick(isM ? "sm" : "sk", pool.length);
   return pool[i];
 };
 function sultanPage(){
