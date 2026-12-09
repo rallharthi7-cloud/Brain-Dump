@@ -181,11 +181,16 @@ const SQ_MAMA = ["ماما، أنا أحس بأمان بس وأنتِ جنبي �
 const SQ_KHALA = ["خالتي، أنتِ الخالة الأحلى، لا تقولين لأحد 🤫💙", "خالتي، أنتِ اللي تضحكيني دايم 💙", "خالتي، علميني أشياء حلوة لما أكبر ✨", "خالتي، شكراً إنك تساعدين ماما 💙", "خالتي، أنا وأنتِ بنصير أصحاب 💙", "خالتي، وجودك حولي يخليني أحس إني محظوظ 💙", "خالتي، كل ما تجين يصير يومي أحلى 💙"];
 function sultanTick_(now) {
   const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
-  const t = SULTAN_TIMES.filter(function (x) { const m = Number(x.slice(0, 2)) * 60 + Number(x.slice(3)); return mins >= m && mins < m + 20; })[0];
+  // آخر موعد فات اليوم؛ إذا ما انرسل (حتى لو تأخر) يترسل الحين
+  const t = SULTAN_TIMES.filter(function (x) { return mins >= Number(x.slice(0, 2)) * 60 + Number(x.slice(3)); }).pop();
   if (!t) return [];
   const slot = ymd_(now) + ' ' + t, pr = PropertiesService.getScriptProperties();
-  if (pr.getProperty('SLAST') === slot) return [];
+  const last = pr.getProperty('SLAST');
+  if (last === slot) return [];
   pr.setProperty('SLAST', slot);
+  if (!last) return [ // أول رسالة من سلطان، لها طعم خاص
+    { to: 'رهف', title: '👶🏻 سلطان يقول', body: 'ماما، هذي أول رسالة مني لك 💙 للحين ما أعرف أتكلم، بس حبيت تعرفين إني أحس فيك، بكل ضمة وكل سهرة وكل مرة تبتسمين لي وأنتِ تعبانة. أنا محظوظ إنك أمي 💙' },
+    { to: 'رنا', title: '👶🏻 سلطان يقول', body: 'خالتي، هذي أول رسالة مني لك 💙 أنا صغير، بس أحس بحبك لي ولماما، وأعرف إنك دايم جنبنا. شكراً إنك خالتي 💙' }];
   const pick = function (w, extra, avoid) {
     const pool = SQ_ALL.map(function (q) { return q.replace(/\{w\}/g, w); }).concat(extra);
     let i = Math.floor(Math.random() * pool.length);

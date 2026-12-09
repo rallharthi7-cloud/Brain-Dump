@@ -175,7 +175,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09f";
+const BUILD = "2026-12-09g";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -642,15 +642,6 @@ async function refreshPushSub(){ try{
 if(Date.now() - store.get("pushAt", 0) > 86400000) refreshPushSub();
 
 
-/* تعويض رسالة ١١ الصبح (٩ ديسمبر): تطلع مرة وحدة لما يفتح التطبيق قبل ١ الظهر */
-(async function sultanCatchUp(){ try{
-  const now = new Date(), end = new Date(2026, 11, 9, 13, 0);
-  if(now >= end || now < new Date(2026, 11, 9, 9, 0) || !me() || store.get("catch1209", false)) return;
-  if(!("Notification" in window) || Notification.permission !== "granted") return;
-  const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification("👶🏻 سلطان يقول", {body: sultanSays(), tag: "catch1209", icon: "icon-192.png", lang: "ar", dir: "rtl"});
-  store.set("catch1209", true);
-}catch(e){} })();
 /* ---------- تحديث تلقائي للنسخة ---------- */
 async function checkVersion(){ try{
   const t = await (await fetch("index.html?v=" + Date.now(), {cache: "no-store"})).text();
