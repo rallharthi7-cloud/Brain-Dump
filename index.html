@@ -209,7 +209,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09q";
+const BUILD = "2026-12-09r";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -506,7 +506,7 @@ const SUNNAH = ["صلاة الضحى ركعتين، ولو قصيرة ☀️", "
 const sunnahOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return SUNNAH[n % SUNNAH.length]; };
 const azDefault = () => new Date().getHours() >= 15 || new Date().getHours() < 4 ? "e" : "m";
 const azKey = t => "az_" + ymd(new Date()) + "_" + t;
-function azList(t){ return (t === "m" ? AZ_M : AZ_E).concat(AZ_COMMON).concat(me() === "رهف" ? [AZ_SULTAN] : []); }
+function azList(t){ return (t === "m" ? AZ_M : AZ_E).concat(AZ_COMMON).concat([AZ_SULTAN]); }
 function azkarPage(){
   const t = VIEW.t || azDefault(), L = azList(t), st = store.get(azKey(t), {}) || {};
   const left = i => st[i] == null ? L[i].n : st[i];
