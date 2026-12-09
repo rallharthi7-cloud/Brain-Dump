@@ -52,6 +52,9 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .gtab{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(74,159,219,.12)}
 .gr{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px;padding:12px;border-bottom:1px solid #EEF4FA;font-size:14px;align-items:center;cursor:pointer}
 .gr span{display:flex;flex-direction:column}.gr small{font-size:11px;color:#4A9FDB}.gr.gh{background:#EAF4FC;font-weight:700;color:#2F6FA8;cursor:default}
+.snz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px;margin-bottom:8px}
+.snz .sb{width:46px;height:46px;border-radius:14px;border:0;background:var(--accentL,#F1E8F6);color:var(--accent);font-size:24px;font-weight:700}
+.snz .sv{flex:1;text-align:center;font-weight:700;font-size:17px}.snz .sv small{display:block;font-size:12px;color:var(--muted);font-weight:500}
 .quote{background:linear-gradient(135deg,#F3E9F7,#FBEFF4);border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:16px;font-weight:600;color:#6B4585;text-align:center;line-height:1.6}
 /* cards */
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 12px rgba(60,40,70,.06);margin-bottom:12px}
@@ -199,7 +202,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09k";
+const BUILD = "2026-12-09l";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -516,11 +519,12 @@ function openEdit(id){
     <div id="e_dayt" style="margin-top:10px"><div class="lbl" style="margin-top:4px">الساعة كم؟</div><input class="inp" type="time" id="e_time2" value="${ED.time || "20:00"}" onchange="edDraw()"></div>
     <div class="hint" id="e_hint"></div>
     <button class="btn" onclick="saveEdit()">${it ? "حفظ ✓" : "أضيفي ✓"}</button>
-    ${it && !it.done ? `<div class="lbl">⏰ ذكريني بعدين</div><div class="pick"><button class="pk" onclick="snooze('${it.id}',1)">بعد ساعة</button><button class="pk" onclick="snooze('${it.id}',3)">بعد ٣ ساعات</button><button class="pk" onclick="snooze('${it.id}','tom')">بكرة ١٠ الصبح</button></div>` : ""}
+    ${it && !it.done ? `<div class="lbl">⏰ ذكريني بعدين</div><div class="snz"><button class="sb" onclick="snzStep(-1)">−</button><div class="sv" id="snz_v">بعد ساعة</div><button class="sb" onclick="snzStep(1)">＋</button></div>
+      <div class="row2"><button class="btn sm" onclick="snooze('${it.id}',SNZ)">⏰ ذكريني</button><button class="btn soft sm" onclick="snooze('${it.id}','tom')">بكرة ١٠ الصبح</button></div>` : ""}
     ${it ? `<button class="btn soft sm" onclick="toggleDone('${it.id}');closeSheet()">${it.done ? "↩︎ رجعيه مو مخلّص" : "✓ خلصت"}</button>
       <button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي التذكير</button>
       <div class="hint">✍️ كتبته ${esc(it.by || "")}${it.created ? " · " + dayLabel(it.created) : ""}</div>` : ""}`);
-  edDraw(); drawEdPhotos();
+  edDraw(); drawEdPhotos(); SNZ = 1; if($("snz_v")) snzStep(0);
   if(!it) setTimeout(() => $("e_title").focus(), 320);
 }
 function edRead(){
@@ -579,6 +583,9 @@ function delItem(id){
 
 
 /* ---------- ذكريني بعدين ---------- */
+let SNZ = 1;
+const hrsLabel = h => h === 1 ? "بعد ساعة" : h === 2 ? "بعد ساعتين" : "بعد " + ar(h) + (h <= 10 ? " ساعات" : " ساعة");
+function snzStep(d){ SNZ = Math.max(1, Math.min(72, SNZ + d)); const t = new Date(Date.now() + SNZ * 36e5); $("snz_v").innerHTML = hrsLabel(SNZ) + `<small>${dayLabel(t.getTime())} ${t12(pad(t.getHours()) + ":" + pad(t.getMinutes()))}</small>`; }
 function snooze(id, h){
   const it = ITEMS.find(x => x.id === id); if(!it) return;
   let d;
