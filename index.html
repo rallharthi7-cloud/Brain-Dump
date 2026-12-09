@@ -202,7 +202,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09n";
+const BUILD = "2026-12-09o";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -211,6 +211,7 @@ const SECTIONS = [
   {k:"toto", e:"👩‍👧", n:"أشياء تخص توتو", s:"توتو"}, {k:"baba", e:"👨‍👧", n:"أشياء تخص بابا", s:"بابا"}, {k:"events", e:"🎂", n:"مناسبات وأعياد ميلاد", s:"مناسبات"}
 ];
 const SSECTIONS = [
+  {k:"s_gen", e:"💙", n:"تذكيرات عامة", s:"عامة"},
   {k:"s_doc", e:"💉", n:"تطعيمات ومواعيد دكتور", s:"الدكتور"}, {k:"s_med", e:"💊", n:"أدوية وفيتامينات", s:"أدوية"},
   {k:"s_food", e:"🍼", n:"أكل ورضعات", s:"أكله"}, {k:"s_stuff", e:"🛒", n:"أغراضه", s:"أغراضه"},
   {k:"s_events", e:"🎉", n:"مناسباته", s:"مناسباته"}, {k:"s_fun", e:"⭐", n:"أشياء نسويها معه", s:"نسويها"},
@@ -501,7 +502,7 @@ let ED = null;
 function openEdit(id){
   const it = id ? ITEMS.find(x => x.id === id) : null;
   const inS = document.body.classList.contains("sultan");
-  const defSec = it ? it.section : (VIEW.p === "sec" ? VIEW.k : inS ? "s_doc" : "life");
+  const defSec = it ? it.section : (VIEW.p === "sec" ? VIEW.k : inS ? "s_gen" : "life");
   ED = it ? {...it} : {id: uid(), section: defSec, title: "", note: "", date: "", time: "", repeat: /^(talk|series)$/.test(defSec) ? "" : /events$/.test(defSec) ? "y1" : "d1", done: false};
   if(!it && ED.repeat === "y1"){ ED.date = ymd(new Date()); ED.time = "10:00"; }
   ED.when = ED.date ? "date" : "now";
