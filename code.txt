@@ -199,7 +199,8 @@ function sultanTick_(now) {
     return { i: i < SQ_ALL.length ? i : -1, t: pool[i] };
   };
   const a = pick('ماما', SQ_MAMA, -1), b = pick('خالة نانا', SQ_KHALA, a.i);
-  return [{ to: 'رهف', title: '👶🏻 سلطان يقول', body: a.t }, { to: 'رنا', title: '👶🏻 سلطان يقول', body: b.t }];
+  const az = t === '23:00' ? azkarOn_() : []; // الساعة ١١ اللي مشغلة الأذكار يجيها «أذكار النوم» بداله
+  return [{ to: 'رهف', title: '👶🏻 سلطان يقول', body: a.t }, { to: 'رنا', title: '👶🏻 سلطان يقول', body: b.t }].filter(function (x) { return az.indexOf(x.to) < 0; });
 }
 
 /* تذكير الموية: ٨ كاسات بالساعات الزوجية (ما تتعارض مع رسائل سلطان بالساعات الفردية) */
@@ -237,10 +238,11 @@ function waterTick_(now) {
   return ['رنا', 'رهف'].filter(function (n) { return off.indexOf(n) < 0; }).map(function (n) { return { to: n, title: '👶🏻💧 سلطان يذكّركم', body: w[1] }; });
 }
 
-/* الأذكار: الصباح ٩ والمساء ٥ العصر (قبل المغرب)، لمن شغّلتها (الأساس: رهف) */
+/* الأذكار: الصباح ٩ والمساء ٥ العصر (قبل المغرب) والنوم ١١، لمن شغّلتها (الأساس: رهف) */
 const AZKAR = [
   ['09:00', '🌅 أذكار الصباح', 'صباح الخير {n} 💜 لا تنسين أذكار الصباح، تحفظك وتحفظ سلطان بإذن الله ✨'],
-  ['17:00', '🌙 أذكار المساء', 'قبل المغرب يا {n} 💜 وقت أذكار المساء، دقايق وترتاحين ✨']];
+  ['17:00', '🌙 أذكار المساء', 'قبل المغرب يا {n} 💜 وقت أذكار المساء، دقايق وترتاحين ✨'],
+  ['23:00', '👶🏻💤 أذكار النوم', '{w}، أنا بنام الحين 😴 حصّنيني وحصّني نفسك بأذكار النوم 💙']];
 function azkarOn_() { const v = PropertiesService.getScriptProperties().getProperty('AZKAR_ON'); return v ? JSON.parse(v) : ['رهف']; }
 function azkarTick_(now) {
   const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
@@ -249,7 +251,7 @@ function azkarTick_(now) {
   const slot = ymd_(now) + ' ' + z[0], pr = PropertiesService.getScriptProperties();
   if (pr.getProperty('ZLAST') === slot) return [];
   pr.setProperty('ZLAST', slot);
-  return azkarOn_().map(function (n) { return { to: n, title: z[1], body: z[2].replace('{n}', n) }; });
+  return azkarOn_().map(function (n) { return { to: n, title: z[1], body: z[2].replace('{n}', n).replace('{w}', n === 'رهف' ? 'ماما' : 'خالة نانا') }; });
 }
 
 /** شغليها مرة وحدة بعد اللصق */
