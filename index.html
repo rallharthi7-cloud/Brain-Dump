@@ -123,7 +123,7 @@ body.sultan .chip.p{background:#FFF1CC;color:#8A6200}
 .tab.on{color:var(--accent);font-weight:700}
 .tab.on .ti{filter:none;opacity:1}
 .tab.on::after{content:"";position:absolute;bottom:0;width:24px;height:3px;border-radius:3px;background:var(--accent)}
-.tab .dot{position:absolute;top:3px;right:12px;min-width:17px;height:17px;border-radius:9px;background:var(--pink);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.tab .dot{position:absolute;top:3px;right:auto;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--pink);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 body.sultan .tab .dot{background:#FFC94D;color:#5A3D00}
 .tab.sul .ti{filter:none;opacity:1}
 body.sultan .fab{background:linear-gradient(135deg,#5AB0EA,#3A8AC8);box-shadow:0 10px 24px rgba(74,159,219,.45)}
@@ -211,7 +211,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-10c";
+const BUILD = "2026-12-10d";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -416,6 +416,9 @@ function homePage(){
   return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + (true ? `<button class="az-card" onclick="go('azkar')"><span>📿</span><div><b>${({m: "أذكار الصباح", e: "أذكار المساء", s: "أذكار النوم"})[azDefault()]}</b><small>✨ سنة اليوم: ${esc(sunnahOfDay())}</small></div></button>` : "") + banners() +
     `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
     (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
+    (() => { const ids = new Set(soon.map(i => i.id)), oi = k => { const i = ALLSEC.findIndex(s => s.k === k); return i < 0 ? 99 : i; };
+      const rest = ITEMS.filter(i => !i.done && !ids.has(i.id) && !isLog(i.section)).sort((a, b) => oi(a.section) - oi(b.section) || byNext(a, b));
+      return rest.length ? `<div class="sec-title">🧠 كل التذكيرات <span>${ar(rest.length)}</span></div>` + rest.map(itemHTML).join("") : ""; })() +
     `<div class="sec-title">الأقسام</div><div class="grid">` +
     SECTIONS.map((s, i) => { const c = openCount(s.k); return `<button class="tile c${i % 4}" onclick="go('sec',{k:'${s.k}'})"><div class="em">${s.e}</div><b>${s.n}</b><div class="cnt ${c ? "" : "zero"}">${ar(c)}</div></button>`; }).join("") +
     `</div>` + syncLine();
