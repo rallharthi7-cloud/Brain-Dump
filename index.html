@@ -116,7 +116,7 @@ body.sultan .chip.p{background:#FFF1CC;color:#8A6200}
 .fab{position:fixed;left:18px;bottom:calc(92px + var(--safeB));border:0;border-radius:50%;width:64px;height:64px;justify-content:center;font-size:34px;font-weight:400;color:#fff;background:linear-gradient(135deg,var(--mauve),var(--pink));box-shadow:0 10px 24px rgba(107,69,133,.45);display:flex;align-items:center;gap:8px;z-index:20}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safeB));display:flex;overflow-x:auto;scrollbar-width:none}
 .tabbar::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;min-width:68px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px 4px;font-size:12.5px;color:var(--muted);position:relative;font-weight:500}
+.tab{flex:1 1 0;min-width:68px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px 4px;font-size:12.5px;color:var(--muted);position:relative;font-weight:500}
 .tab .ti{font-size:23px;line-height:1.15;filter:grayscale(.35);opacity:.8}
 .tab.on{color:var(--accent);font-weight:700}
 .tab.on .ti{filter:none;opacity:1}
@@ -209,7 +209,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09v";
+const BUILD = "2026-12-09w";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -362,7 +362,7 @@ function drawTabs(){
   const tab = (key, e, label, onclick, cnt, cls) => `<button class="tab ${cur === key ? "on" : ""} ${cls || ""}" onclick="${onclick}"><span class="ti">${e}</span>${label}${cnt ? `<span class="dot">${ar(cnt)}</span>` : ""}</button>`;
   const sk = inS ? "sultan" : cur;
   const L = [tab("home", "🧠", "الرئيسية", "goTab('home')"), `<button class="tab sul ${sk === "sultan" ? "on" : ""}" onclick="goTab('sultan')"><span class="ti">👶🏻</span><span style="font-family:'Baloo Bhaijaan 2',sans-serif;font-weight:700">Sultani</span>${ITEMS.filter(i => /^s_/.test(i.section) && !i.done).length ? `<span class="dot" style="background:#4A9FDB">${ar(ITEMS.filter(i => /^s_/.test(i.section) && !i.done).length)}</span>` : ""}</button>`]
-    .concat(SECTIONS.map(s => tab(s.k, s.e, s.s, `goTab('sec','${s.k}')`, openCount(s.k))));
+; // الأقسام بالرئيسية بس، الشريط: الرئيسية + Sultani
   const keep = bar.scrollLeft;
   bar.innerHTML = L.join(""); bar.classList.remove("hide"); bar.scrollLeft = keep;
   const on = bar.querySelector(".tab.on"); if(on && !keep) on.scrollIntoView({inline: "center", block: "nearest"});
