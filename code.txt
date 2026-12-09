@@ -53,7 +53,7 @@ function wake_(ms) { return at_(ymd_(ms), (WAKE_H < 10 ? '0' : '') + WAKE_H + ':
 function computeNext_(it, after) { const r = rawNext_(it, after); return r && quiet_(r) ? wake_(r) : r; }
 function rawNext_(it, after) {
   if (it.done) return 0;
-  const step = STEP[it.repeat] || 0, isDay = /^[dw]/.test(it.repeat);
+  const step = STEP[it.repeat] || (/^c\d+$/.test(String(it.repeat || '')) ? Math.max(5, Number(String(it.repeat).slice(1))) * 6e4 : 0), isDay = /^[dw]/.test(it.repeat);
   let base;
   if (it.date) base = at_(it.date, it.time || (isDay ? '20:00' : '09:00'));
   else if (it.time) base = at_(ymd_(it.created || Date.now()), it.time);

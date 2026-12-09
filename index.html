@@ -209,7 +209,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09t";
+const BUILD = "2026-12-09u";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -263,13 +263,21 @@ function dayLabel(ms){
   return DAYS[d.getDay()] + " " + ar(d.getDate() + "/" + (d.getMonth() + 1));
 }
 function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms || 2600); }
-const repLabel = r => (REPEATS.find(x => x[0] === r) || ["",""])[1];
+const stepOf = r => STEP[r] || (/^c\d+$/.test(r || "") ? Math.max(5, Number(r.slice(1))) * 6e4 : 0);
+function custLabel(m){
+  const u = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : ar(n) + (n <= 10 ? " " + few : " " + many);
+  if(m % 1440 === 0) return "كل " + u(m / 1440, "يوم", "يومين", "أيام", "يوم");
+  if(m % 60 === 0) return "كل " + u(m / 60, "ساعة", "ساعتين", "ساعات", "ساعة");
+  if(m > 60) return "كل " + u(Math.floor(m / 60), "ساعة", "ساعتين", "ساعات", "ساعة") + " و" + ar(m % 60) + " دقيقة";
+  return "كل " + u(m, "دقيقة", "دقيقتين", "دقايق", "دقيقة");
+}
+const repLabel = r => /^c\d+$/.test(r || "") ? custLabel(Math.max(5, Number(r.slice(1)))) : (REPEATS.find(x => x[0] === r) || ["",""])[1];
 
 /* نفس حساب السيرفر: وقت التنبيه الجاي */
 function computeNext(it, after){ const r = rawNext(it, after); if(r && new Date(r).getHours() < 9){ const d = new Date(r); d.setHours(9, 0, 0, 0); return d.getTime(); } return r; }
 function rawNext(it, after){
   if(it.done) return 0;
-  const step = STEP[it.repeat] || 0, isDay = /^[dw]/.test(it.repeat || "");
+  const step = stepOf(it.repeat), isDay = /^[dw]/.test(it.repeat || "");
   let base;
   if(it.date) base = at(it.date, it.time || (isDay ? "20:00" : "09:00"));
   else if(it.time) base = at(ymd(new Date(it.created || Date.now())), it.time);
@@ -583,7 +591,10 @@ function openEdit(id){
     <div class="pick"><button class="pk" id="w_now" onclick="edSet('when','now')">بدون يوم محدد</button><button class="pk" id="w_date" onclick="edSet('when','date')">بيوم ووقت</button></div>
     <div id="e_dt" class="row2" style="margin-top:10px"><input class="inp" type="date" id="e_date" value="${ED.date}" onchange="edDraw()"><input class="inp" type="time" id="e_time" value="${ED.time}" onchange="edDraw()"></div>
     <div class="lbl">🔁 يرجع يذكّرنا لين أحد يحط ✓؟</div>
-    <div class="pick" id="e_rep">${REPEATS.map(r => `<button class="pk" data-r="${r[0]}" onclick="edSet('repeat','${r[0]}')">${r[1]}</button>`).join("")}</div>
+    <div class="pick" id="e_rep">${REPEATS.map(r => `<button class="pk" data-r="${r[0]}" onclick="edSet('repeat','${r[0]}')">${r[1]}</button>`).join("")}<button class="pk" data-r="custom" onclick="edCustom()">⏱ وقت ثاني</button></div>
+    <div id="e_cust" class="hide" style="margin-top:10px"><div class="lbl" style="margin-top:4px">يرجع يذكّرنا كل:</div>
+      <div style="display:flex;gap:8px;align-items:center"><input class="inp" style="width:84px;flex:0 0 84px;text-align:center;font-size:20px" type="number" inputmode="numeric" min="1" id="e_cn" value="${/^c\d+$/.test(ED.repeat || "") ? (n => n % 1440 === 0 ? n / 1440 : n % 60 === 0 ? n / 60 : n)(Number(ED.repeat.slice(1))) : 15}" oninput="edCustRead()">
+      <div class="pick" id="e_cu" style="margin:0;flex-wrap:nowrap">${[["1","دقايق"],["60","ساعات"],["1440","أيام"]].map(u => `<button class="pk" data-u="${u[0]}" onclick="edCustUnit(${u[0]})">${u[1]}</button>`).join("")}</div></div></div>
     <div id="e_dayt" style="margin-top:10px"><div class="lbl" style="margin-top:4px">الساعة كم؟</div><input class="inp" type="time" id="e_time2" value="${ED.time || "20:00"}" onchange="edDraw()"></div>
     <div class="hint" id="e_hint"></div>
     <button class="btn" onclick="saveEdit()">${it ? "حفظ ✓" : "أضيفي ✓"}</button>
@@ -593,6 +604,8 @@ function openEdit(id){
       <button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي التذكير</button>
       <div class="hint">✍️ كتبته ${esc(it.by || "")}${it.created ? " · " + dayLabel(it.created) : ""}</div>` : ""}`);
   edDraw(); drawEdPhotos(); SNZ = 1; if($("snz_v")) snzStep(0);
+  if(/^c\d+$/.test(ED.repeat || "")){ const n = Number(ED.repeat.slice(1)); CU = n % 1440 === 0 ? 1440 : n % 60 === 0 ? 60 : 1; } else CU = 1;
+  edDraw();
   if(!it) setTimeout(() => $("e_title").focus(), 320);
 }
 function edRead(){
@@ -600,6 +613,10 @@ function edRead(){
   if(ED.when === "date"){ ED.date = $("e_date").value; ED.time = $("e_time").value; }
   else { ED.date = ""; ED.time = /^[dw]/.test(ED.repeat) ? ($("e_time2").value || "20:00") : ""; }
 }
+let CU = 1;
+function edCustom(){ edRead(); if(!/^c\d+$/.test(ED.repeat || "")) ED.repeat = "c15"; edDraw(); edCustRead(); }
+function edCustUnit(u){ CU = u; edCustRead(); }
+function edCustRead(){ const n = Math.max(1, Math.round(Number($("e_cn").value) || 0)); ED.repeat = "c" + Math.max(5, n * CU); edDraw(); }
 function edSet(k, v){
   edRead(); ED[k] = v;
   if(k === "repeat" && v === "y1" && ED.when !== "date"){ ED.when = "date"; if(!$("e_date").value){ $("e_date").value = ymd(new Date()); $("e_time").value = "10:00"; } }
@@ -612,7 +629,10 @@ function edDraw(){
   if($("e_date") && ED.when === "date"){ ED.date = $("e_date").value; ED.time = $("e_time").value; }
   $("w_now").classList.toggle("on", ED.when === "now"); $("w_date").classList.toggle("on", ED.when === "date");
   $("e_dt").classList.toggle("hide", ED.when !== "date");
-  document.querySelectorAll("#e_rep .pk").forEach(b => b.classList.toggle("on", b.dataset.r === (ED.repeat || "")));
+  const isC = /^c\d+$/.test(ED.repeat || "");
+  document.querySelectorAll("#e_rep .pk").forEach(b => b.classList.toggle("on", isC ? b.dataset.r === "custom" : b.dataset.r === (ED.repeat || "")));
+  $("e_cust").classList.toggle("hide", !isC);
+  document.querySelectorAll("#e_cu .pk").forEach(b => b.classList.toggle("on", Number(b.dataset.u) === CU));
   const dayRep = /^[dw]/.test(ED.repeat || "");
   $("e_dayt").classList.toggle("hide", !(dayRep && ED.when === "now"));
   // جملة توضح وش بيصير
