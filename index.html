@@ -211,7 +211,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09z";
+const BUILD = "2026-12-10a";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -844,7 +844,7 @@ function openSettings(){
       <div style="color:var(--muted);font-size:14px;margin-top:4px">٨ كاسات باليوم، تذكير كل ساعتين من ١٠ الصبح لين ١٠ الليل (لك أنتِ بس).</div>
       <div class="pick" style="margin-top:10px"><button class="pk ${waterOn() ? "on" : ""}" onclick="setWater(true)">💧 شغّال</button><button class="pk ${waterOn() ? "" : "on"}" onclick="setWater(false)">مطفي</button></div></div>
     <div class="card"><b>📿 الأذكار</b>
-      <div style="color:var(--muted);font-size:14px;margin-top:4px">تذكير بأذكار الصباح ٩ الصبح، وأذكار المساء ٥ العصر (لك أنتِ بس).</div>
+      <div style="color:var(--muted);font-size:14px;margin-top:4px">تذكير بأذكار الصباح ٩ الصبح، والمساء ٥ العصر، والنوم ١١ الليل (لك أنتِ بس). إشعار واحد بكل وقت، تدخلين وتقرين كل الأذكار مرة وحدة.</div>
       <div class="pick" style="margin-top:10px"><button class="pk ${azkarOn() ? "on" : ""}" onclick="setAzkar(true)">📿 شغّال</button><button class="pk ${azkarOn() ? "" : "on"}" onclick="setAzkar(false)">مطفي</button></div></div>
     <div class="card"><b>🔗 الربط بقوقل شيت</b>
       <div style="color:var(--muted);font-size:14px;margin-top:4px">${apiUrl() ? "مربوط ✓" : "مو مربوط. الصقي رابط الربط اللي أرسلته لك."}</div>
@@ -858,7 +858,7 @@ async function setWater(on){
   try{ const j = await call({action:"prefs", who: me(), water: on}); store.set("waterOff", j.waterOff || []); toast(on ? "💧 تذكير الموية شغّال" : "انطفى تذكير الموية"); openSettings(); }
   catch(e){ toast("ما ضبط، جربي مرة ثانية (" + String(e.message || e).slice(0, 40) + ")", 6000); }
 }
-const azkarOn = () => (store.get("azkarOn", ["رهف"]) || []).includes(me());
+const azkarOn = () => (store.get("azkarOn", ["رهف", "رنا"]) || []).includes(me());
 async function setAzkar(on){
   if(!apiUrl()){ toast("اربطي التطبيق بقوقل شيت أول"); return; }
   try{ const j = await call({action:"prefs", who: me(), azkar: on}); store.set("azkarOn", j.azkarOn || []); toast(on ? "📿 تذكير الأذكار شغّال" : "انطفى تذكير الأذكار"); openSettings(); }

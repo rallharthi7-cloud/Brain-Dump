@@ -219,13 +219,12 @@ function prefs_(req) {
   if (req.water === false || String(req.water) === 'false') off.push(who);
   if (req.water != null) PropertiesService.getScriptProperties().setProperty('WATER_OFF', JSON.stringify(off));
   else off = waterOff_();
-  let az = azkarOn_();
   if (req.azkar != null) {
-    az = az.filter(function (x) { return x !== who; });
-    if (req.azkar === true || String(req.azkar) === 'true') az.push(who);
-    PropertiesService.getScriptProperties().setProperty('AZKAR_ON', JSON.stringify(az));
+    const zo = azkarOff_().filter(function (x) { return x !== who; });
+    if (req.azkar === false || String(req.azkar) === 'false') zo.push(who);
+    PropertiesService.getScriptProperties().setProperty('AZKAR_OFF', JSON.stringify(zo));
   }
-  return { ok: true, waterOff: off, azkarOn: az };
+  return { ok: true, waterOff: off, azkarOn: azkarOn_() };
 }
 function waterTick_(now) {
   const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
@@ -238,12 +237,13 @@ function waterTick_(now) {
   return ['رنا', 'رهف'].filter(function (n) { return off.indexOf(n) < 0; }).map(function (n) { return { to: n, title: '👶🏻💧 سلطان يذكّركم', body: w[1] }; });
 }
 
-/* الأذكار: الصباح ٩ والمساء ٥ العصر (قبل المغرب) والنوم ١١، لمن شغّلتها (الأساس: رهف) */
+/* الأذكار: الصباح ٩ والمساء ٥ العصر (قبل المغرب) والنوم ١١، شغالة للكل تلقائيًا، واللي ما تبيها تطفيها من الإعدادات */
 const AZKAR = [
   ['09:00', '🌅 أذكار الصباح', 'صباح الخير {n} 💜 لا تنسين أذكار الصباح، تحفظك وتحفظ سلطان بإذن الله ✨'],
   ['17:00', '🌙 أذكار المساء', 'قبل المغرب يا {n} 💜 وقت أذكار المساء، دقايق وترتاحين ✨'],
   ['23:00', '👶🏻💤 أذكار النوم', '{w}، أنا بنام الحين 😴 حصّنيني وحصّني نفسك بأذكار النوم 💙']];
-function azkarOn_() { const v = PropertiesService.getScriptProperties().getProperty('AZKAR_ON'); return v ? JSON.parse(v) : ['رهف']; }
+function azkarOff_() { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AZKAR_OFF') || '[]'); }
+function azkarOn_() { const off = azkarOff_(); return ['رهف', 'رنا'].filter(function (n) { return off.indexOf(n) < 0; }); } // شغالة للكل، اللي ما تبيها تطفيها
 function azkarTick_(now) {
   const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
   const z = AZKAR.filter(function (x) { const m = Number(x[0].slice(0, 2)) * 60; return mins >= m && mins < m + 30; })[0];
