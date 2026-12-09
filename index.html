@@ -175,7 +175,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09d";
+const BUILD = "2026-12-09e";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -261,7 +261,7 @@ async function sync(){
       OUTBOX.shift(); save();
     }
     const r = await fetch(apiUrl() + "?action=all&t=" + Date.now()); const j = await r.json();
-    if(j.ok){ SYNCERR = ""; if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; }
+    if(j.ok){ SYNCERR = ""; if(j.waterOff) store.set("waterOff", j.waterOff); if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; }
     else { syncState = "err"; SYNCERR = "all: " + (j.error || "?"); }
   }catch(e){ syncState = navigator.onLine ? "err" : "off"; SYNCERR = (OUTBOX.length ? "save: " : "read: ") + String(e.message || e).slice(0, 80); }
   busy = false; if(!$("sheet").classList.contains("on")) render(); else renderSyncOnly();
@@ -580,11 +580,20 @@ function openSettings(){
       <div style="color:var(--muted);font-size:14px;margin-top:4px">${!pushOK() ? (isStandalone() ? "جوالك ما يدعم التنبيهات، حدّثي الآيفون." : "افتحي التطبيق من أيقونته بالشاشة الرئيسية أول (زر المشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية).") :
         pushOn() ? "شغالة على هالجوال ✓" : "مو مفعلة على هالجوال."}</div>
       ${pushOK() ? (pushOn() ? `<button class="btn soft sm" onclick="testPush()">جربي تنبيه</button>` : `<button class="btn sm" onclick="enablePush()">🔔 فعّلي التنبيهات</button>`) : ""}</div>
+    <div class="card"><b>💧 تذكير الموية</b>
+      <div style="color:var(--muted);font-size:14px;margin-top:4px">٨ كاسات باليوم، تذكير كل ساعتين من ١٠ الصبح لين ١٠ الليل (لك أنتِ بس).</div>
+      <div class="pick" style="margin-top:10px"><button class="pk ${waterOn() ? "on" : ""}" onclick="setWater(true)">💧 شغّال</button><button class="pk ${waterOn() ? "" : "on"}" onclick="setWater(false)">مطفي</button></div></div>
     <div class="card"><b>🔗 الربط بقوقل شيت</b>
       <div style="color:var(--muted);font-size:14px;margin-top:4px">${apiUrl() ? "مربوط ✓" : "مو مربوط. الصقي رابط الربط اللي أرسلته لك."}</div>
       <input class="inp" id="s_api" style="margin-top:10px;direction:ltr;font-size:14px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(apiUrl())}">
       <div class="row2"><button class="btn soft sm" onclick="pasteApi()">📋 لصق</button><button class="btn sm" onclick="saveApi()">حفظ الربط</button></div></div>
     <div class="hint">نسخة ${BUILD}</div>`);
+}
+const waterOn = () => !(store.get("waterOff", []) || []).includes(me());
+async function setWater(on){
+  if(!apiUrl()){ toast("اربطي التطبيق بقوقل شيت أول"); return; }
+  try{ const j = await call({action:"prefs", who: me(), water: on}); store.set("waterOff", j.waterOff || []); toast(on ? "💧 تذكير الموية شغّال" : "انطفى تذكير الموية"); openSettings(); }
+  catch(e){ toast("ما ضبط، جربي مرة ثانية (" + String(e.message || e).slice(0, 40) + ")", 6000); }
 }
 async function pasteApi(){ try{ $("s_api").value = (await navigator.clipboard.readText()).trim(); }catch(e){ toast("اضغطي مطولًا على الخانة واختاري لصق"); } }
 async function saveApi(){
