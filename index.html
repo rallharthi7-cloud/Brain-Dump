@@ -55,8 +55,12 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .snz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px;margin-bottom:8px}
 .snz .sb{width:46px;height:46px;border-radius:14px;border:0;background:var(--accentL,#F1E8F6);color:var(--accent);font-size:24px;font-weight:700}
 .snz .sv{flex:1;text-align:center;font-weight:700;font-size:17px}.snz .sv small{display:block;font-size:12px;color:var(--muted);font-weight:500}
-.az-card{display:flex;gap:12px;align-items:center;width:100%;text-align:right;border:0;background:var(--card);border-radius:18px;padding:12px 14px;margin:0 0 16px;box-shadow:0 2px 8px rgba(60,40,70,.07);font-family:inherit;color:inherit}
-.az-card span{font-size:30px}.az-card b{display:block;font-size:16px;color:#6B4585}.az-card small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}
+.az-card{display:flex;gap:12px;align-items:center;width:100%;text-align:right;border:0;background:linear-gradient(135deg,#6B4585,#B07AA8);border-radius:22px;padding:16px 16px;margin:0 0 18px;box-shadow:0 8px 22px rgba(107,69,133,.28);font-family:inherit;color:#fff}
+.grp-h{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:transparent;padding:10px 4px 6px;font-family:inherit;color:var(--ink,#2B2233)}.grp-h span{font-size:16px;font-weight:700;color:#6B4585}.grp-h small{color:var(--muted);font-size:13px}
+.az-card.ok{background:linear-gradient(135deg,#8C78A0,#C3A9C4)}
+.az-card span{font-size:34px}.az-card b{display:block;font-size:19px;color:#fff}.az-card small{display:block;color:rgba(255,255,255,.88);font-size:14px;line-height:1.5;margin-top:2px}
+.az-card em{font-style:normal;background:#fff;color:#6B4585;font-weight:700;border-radius:999px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.azc-bar{height:6px;background:rgba(255,255,255,.3);border-radius:6px;margin-top:8px;overflow:hidden}.azc-bar i{display:block;height:100%;background:#fff;border-radius:6px}
 .az{display:block;width:100%;text-align:right;border:0;background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 8px rgba(60,40,70,.07);font-family:inherit;color:inherit;transition:opacity .2s}
 .az.done{opacity:.5}.az-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.az-h b{color:#6B4585;font-size:15px}.az.sul{background:linear-gradient(135deg,#EAF4FC,#F6FAFE);border:2px solid #BFDDF5}.az.sul .az-h b{color:#2F6FA8}.az.us{background:linear-gradient(135deg,#F6EEF9,#FBF5FA);border:2px solid #E2CDEB}
 .az-c{margin-inline-start:auto;margin-inline-end:10px;font-size:15px;color:var(--muted)}.az-c b{color:#6B4585;font-size:18px}.az-n{min-width:38px;height:38px;border-radius:12px;border:2px solid #C9B3D6;background:#fff;color:#6B4585;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;padding:0 6px}
@@ -211,7 +215,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-10d";
+const BUILD = "2026-12-10e";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -237,6 +241,8 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem("bd_" + k, JSON.stringify(v)); }catch(e){} }
 };
+async function checkOpenFlag(){ try{ const c = await caches.open("bd-cfg"), r = await c.match("./_cfg/open"); if(!r) return; const v = await r.json(); await c.delete("./_cfg/open");
+  if(v && v.t && Date.now() - (v.at || 0) < 15 * 6e4 && me()){ document.getElementById("swsplash")?.remove(); go(v.t, v.tab ? {t: v.tab} : null); } }catch(e){} }
 let OPEN_AZ = /open=azkar/.test(location.hash); if(OPEN_AZ) history.replaceState(null, "", location.pathname);
 if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.open === "azkar" && me()) go("azkar"); });
 (function(){ const m = location.hash.match(/api=([^&]+)/); if(m){ store.set("api", decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname); } })();
@@ -333,7 +339,7 @@ function freshPick(key, len){ if(PICK[key] != null && PICK[key] < len) return PI
   if(len > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (len - 1))) % len;
   localStorage.setItem("bd_last_" + key, i); return PICK[key] = i; }
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden"){ HID_AT = Date.now(); return; }
-  sync(); checkVersion(); if(HID_AT && Date.now() - HID_AT > 3000){ newOpen(); render(); } });
+  sync(); checkVersion(); checkOpenFlag(); if(HID_AT && Date.now() - HID_AT > 3000){ newOpen(); render(); } });
 
 /* ---------- عرض الصفحات ---------- */
 function sultanSplash(){
@@ -409,16 +415,26 @@ async function hardRefresh(){
 const openCount = k => isLog(k) ? ITEMS.filter(i => i.section === k).length : ITEMS.filter(i => i.section === k && !i.done).length;
 const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "ابتسمي، الابتسامة تعدي 😄", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
 const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[freshPick("q", QUOTES.length)]; };
+function azCard(){
+  const t = azDefault(), L = azList(t), st = store.get(azKey(t), {}) || {}, cnt = L.filter(z => z.n);
+  const dn = L.filter((z, i) => z.n && (st[i] == null ? z.n : st[i]) === 0).length, all = dn === cnt.length;
+  const nm = ({m: "أذكار الصباح", e: "أذكار المساء", s: "أذكار النوم"})[t], ic = ({m: "☀️", e: "🌙", s: "💤"})[t];
+  return `<button class="az-card ${all ? "ok" : ""}" onclick="go('azkar',{t:'${t}'})"><span>${all ? "✅" : ic}</span><div style="flex:1"><b>${nm}</b><small>${all ? "خلصتيها، الله يحفظكم 💙" : dn ? "باقي " + ar(cnt.length - dn) + " من " + ar(cnt.length) : "مع تحصين سلطان 👶🏻💙"}</small>
+    <div class="azc-bar"><i style="width:${Math.round(dn / cnt.length * 100)}%"></i></div></div><em>${all ? "✓" : dn ? "كمّلي ←" : "ابدئي ←"}</em></button>`;
+}
 function homePage(){
   const wk = Date.now() + 7 * 864e5;
   const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
   const hr = new Date().getHours(), greet = hr < 12 ? "صباح الخير" : "مساء الخير";
-  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + (true ? `<button class="az-card" onclick="go('azkar')"><span>📿</span><div><b>${({m: "أذكار الصباح", e: "أذكار المساء", s: "أذكار النوم"})[azDefault()]}</b><small>✨ سنة اليوم: ${esc(sunnahOfDay())}</small></div></button>` : "") + banners() +
+  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + azCard() + banners() +
     `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
     (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
     (() => { const ids = new Set(soon.map(i => i.id)), oi = k => { const i = ALLSEC.findIndex(s => s.k === k); return i < 0 ? 99 : i; };
       const rest = ITEMS.filter(i => !i.done && !ids.has(i.id) && !isLog(i.section)).sort((a, b) => oi(a.section) - oi(b.section) || byNext(a, b));
-      return rest.length ? `<div class="sec-title">🧠 كل التذكيرات <span>${ar(rest.length)}</span></div>` + rest.map(itemHTML).join("") : ""; })() +
+      if(!rest.length) return "";
+      const groups = []; rest.forEach(i => { const g = groups[groups.length - 1]; if(g && g.k === i.section) g.l.push(i); else groups.push({k: i.section, l: [i]}); });
+      return `<div class="sec-title">📋 تذكيرات الأقسام <span>${ar(rest.length)}</span></div>` + groups.map(g => { const sc = secOf(g.k);
+        return `<button class="grp-h" onclick="go('sec',{k:'${g.k}'})"><span>${sc.e} ${sc.n}</span><small>${ar(g.l.length)} ←</small></button>` + g.l.map(itemHTML).join(""); }).join(""); })() +
     `<div class="sec-title">الأقسام</div><div class="grid">` +
     SECTIONS.map((s, i) => { const c = openCount(s.k); return `<button class="tile c${i % 4}" onclick="go('sec',{k:'${s.k}'})"><div class="em">${s.e}</div><b>${s.n}</b><div class="cnt ${c ? "" : "zero"}">${ar(c)}</div></button>`; }).join("") +
     `</div>` + syncLine();
@@ -921,7 +937,7 @@ async function checkVersion(){ try{
 }catch(e){} }
 
 try{ history.replaceState({v: VIEW}, ""); }catch(e){}
-render(); sync(); setTimeout(checkVersion, 4000);
+render(); sync(); setTimeout(checkVersion, 4000); checkOpenFlag();
 </script>
 </body>
 </html>

@@ -27,8 +27,10 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil((async () => {
     const open = (e.notification.data || {}).open || "";
+    const w = open ? cfg("open", {t: open, at: Date.now()}) : null;
     const all = await self.clients.matchAll({type: "window", includeUncontrolled: true});
-    if(all.length){ const c = await all[0].focus(); if(open) (c || all[0]).postMessage({open}); return; }
+    if(all.length){ const c = await all[0].focus(); if(w) await w; if(open) (c || all[0]).postMessage({open}); return; }
+    if(w) await w;
     return self.clients.openWindow(self.registration.scope + (open ? "#open=" + open : ""));
   })());
 });
