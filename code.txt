@@ -160,6 +160,7 @@ function tick() {
     const pr = PropertiesService.getScriptProperties(), def = JSON.parse(pr.getProperty('DEFER') || '[]');
     if (def.length) { pr.deleteProperty('DEFER'); notes.push.apply(notes, def); }
     notes.push.apply(notes, sultanTick_(now));
+    notes.push.apply(notes, waterTick_(now));
     readAll_().forEach(function (it) {
       if (it.done || !it.next || it.next > now + 60000) return;
       const name = SECTION_NAMES[it.section] || '🧠';
@@ -192,6 +193,19 @@ function sultanTick_(now) {
   };
   const a = pick('ماما', SQ_MAMA, -1), b = pick('خالتي', SQ_KHALA, a.i);
   return [{ to: 'رهف', title: '👶🏻 سلطان يقول', body: a.t }, { to: 'رنا', title: '👶🏻 سلطان يقول', body: b.t }];
+}
+
+/* تذكير الموية: ٨ كاسات بالساعات الزوجية (ما تتعارض مع رسائل سلطان بالساعات الفردية) */
+const WATER = [['10:00', 'كاسين يبدأ فيها يومك 💧 (١ و٢ من ٨)'], ['12:00', 'الكاس الثالث 💧 (٣ من ٨)'], ['14:00', 'الكاس الرابع 💧 (٤ من ٨)'],
+  ['16:00', 'الكاس الخامس 💧 (٥ من ٨)'], ['18:00', 'الكاس السادس 💧 (٦ من ٨)'], ['20:00', 'الكاس السابع 💧 (٧ من ٨)'], ['22:00', 'آخر كاس، شطّورة 💧 (٨ من ٨)']];
+function waterTick_(now) {
+  const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+  const w = WATER.filter(function (x) { const m = Number(x[0].slice(0, 2)) * 60 + Number(x[0].slice(3)); return mins >= m && mins < m + 20; })[0];
+  if (!w) return [];
+  const slot = ymd_(now) + ' ' + w[0], pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('WLAST') === slot) return [];
+  pr.setProperty('WLAST', slot);
+  return [{ to: 'all', title: '💧 وقت الموية', body: w[1] }];
 }
 
 /** شغليها مرة وحدة بعد اللصق */
