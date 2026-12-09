@@ -47,6 +47,11 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .s-says .av{font-size:40px;line-height:1;flex:none}
 .s-says .bub{flex:1;background:#fff;border-radius:20px 20px 6px 20px;padding:12px 14px;font-size:16px;font-weight:600;color:#2F6FA8;box-shadow:0 4px 14px rgba(74,159,219,.15);line-height:1.6}
 .s-says .bub small{display:block;font-size:12px;color:#7FA9CC;font-weight:600}
+.mem{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(74,159,219,.12);cursor:pointer}
+.mem .md{font-size:13px;color:#7FA9CC;font-weight:600}.mem .mt{font-size:17px;font-weight:700;margin:4px 0;color:#2F4E75}.mem .n{color:var(--muted);font-size:14px;white-space:pre-wrap}
+.gtab{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(74,159,219,.12)}
+.gr{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px;padding:12px;border-bottom:1px solid #EEF4FA;font-size:14px;align-items:center;cursor:pointer}
+.gr span{display:flex;flex-direction:column}.gr small{font-size:11px;color:#4A9FDB}.gr.gh{background:#EAF4FC;font-weight:700;color:#2F6FA8;cursor:default}
 .quote{background:linear-gradient(135deg,#F3E9F7,#FBEFF4);border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:16px;font-weight:600;color:#6B4585;text-align:center;line-height:1.6}
 /* cards */
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 12px rgba(60,40,70,.06);margin-bottom:12px}
@@ -175,7 +180,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09g";
+const BUILD = "2026-12-09h";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -186,11 +191,13 @@ const SECTIONS = [
 const SSECTIONS = [
   {k:"s_doc", e:"💉", n:"تطعيمات ومواعيد دكتور", s:"الدكتور"}, {k:"s_med", e:"💊", n:"أدوية وفيتامينات", s:"أدوية"},
   {k:"s_food", e:"🍼", n:"أكل ورضعات", s:"أكله"}, {k:"s_stuff", e:"🛒", n:"أغراضه", s:"أغراضه"},
-  {k:"s_events", e:"🎉", n:"مناسباته", s:"مناسباته"}, {k:"s_fun", e:"⭐", n:"أشياء نسويها معه", s:"نسويها"}
+  {k:"s_events", e:"🎉", n:"مناسباته", s:"مناسباته"}, {k:"s_fun", e:"⭐", n:"أشياء نسويها معه", s:"نسويها"},
+  {k:"s_mem", e:"📸", n:"ذكرياته", s:"ذكرياته"}, {k:"s_growth", e:"📏", n:"وزنه وطوله", s:"طوله"}
 ];
 const ALLSEC = SECTIONS.concat(SSECTIONS);
+const isLog = k => /^s_(mem|growth)$/.test(k || "");
 const secOf = k => ALLSEC.find(s => s.k === k) || {k, e:"🧠", n:"عام"};
-const REPEATS = [["","لا، مرة وحدة"],["h1","كل ساعة"],["h2","كل ساعتين"],["h3","كل ٣ ساعات"],["h4","كل ٤ ساعات"],["h6","كل ٦ ساعات"],["d1","كل يوم"],["d2","كل يومين"],["w1","كل أسبوع"]];
+const REPEATS = [["","لا، مرة وحدة"],["h1","كل ساعة"],["h2","كل ساعتين"],["h3","كل ٣ ساعات"],["h4","كل ٤ ساعات"],["h6","كل ٦ ساعات"],["d1","كل يوم"],["d2","كل يومين"],["w1","كل أسبوع"],["y1","كل سنة"]];
 const STEP = {h1:36e5,h2:72e5,h3:108e5,h4:144e5,h6:216e5,d1:864e5,d2:1728e5,w1:6048e5};
 
 /* ---------- تخزين ---------- */
@@ -261,10 +268,17 @@ async function sync(){
       OUTBOX.shift(); save();
     }
     const r = await fetch(apiUrl() + "?action=all&t=" + Date.now()); const j = await r.json();
-    if(j.ok){ SYNCERR = ""; if(j.waterOff) store.set("waterOff", j.waterOff); if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; }
+    if(j.ok){ SYNCERR = ""; if(j.waterOff) store.set("waterOff", j.waterOff); if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; if(ITEMS.some(i => i.repeat === "y1" && i.date && !i.done && at(i.date, "23:59") < Date.now() - 864e5)){ bumpYearly(); setTimeout(sync, 500); } }
     else { syncState = "err"; SYNCERR = "all: " + (j.error || "?"); }
   }catch(e){ syncState = navigator.onLine ? "err" : "off"; SYNCERR = (OUTBOX.length ? "save: " : "read: ") + String(e.message || e).slice(0, 80); }
   busy = false; if(!$("sheet").classList.contains("on")) render(); else renderSyncOnly();
+}
+function bumpYearly(){
+  const cut = Date.now() - 864e5;
+  ITEMS.filter(i => i.repeat === "y1" && i.date && !i.done && at(i.date, "23:59") < cut).forEach(i => {
+    let nd = i.date; while(at(nd, "23:59") < cut) nd = nextYear(nd);
+    upsertLocal({id: i.id, date: nd}); if(apiUrl()) OUTBOX.push({action:"upsert", item:{id: i.id, date: nd}, quiet: true});
+  }); save();
 }
 function queue(op){ OUTBOX.push(op); save(); sync(); }
 function upsertLocal(it){ const i = ITEMS.findIndex(x => x.id === it.id); if(i > -1) ITEMS[i] = {...ITEMS[i], ...it}; else ITEMS.push(it); save(); }
@@ -328,7 +342,7 @@ function topBar(){
   return `<div class="top"><div class="brand"><div class="logo">🧠</div><div><h1>Brain Dump</h1><small>our backup brain</small></div></div>
     <button class="iconbtn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button></div>`;
 }
-const openCount = k => ITEMS.filter(i => i.section === k && !i.done).length;
+const openCount = k => isLog(k) ? ITEMS.filter(i => i.section === k).length : ITEMS.filter(i => i.section === k && !i.done).length;
 const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "ابتسمي، الابتسامة تعدي 😄", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
 const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[n % QUOTES.length]; };
 function homePage(){
@@ -344,11 +358,13 @@ function homePage(){
 }
 function byNext(a, b){ return (nextOf(a) || 9e15) - (nextOf(b) || 9e15) || (a.created || 0) - (b.created || 0); }
 function secPage(k){
+  if(isLog(k)) return logPage(k);
   const s = secOf(k), isS = /^s_/.test(k);
   const open = ITEMS.filter(i => i.section === k && !i.done).sort(byNext);
+  const vacBtn = k === "s_doc" && SULTAN.birth && !ITEMS.some(i => /^vac_/.test(i.id)) ? `<button class="btn soft" style="margin-bottom:14px" onclick="addVaccines()">💉 أضيفي جدول تطعيماته الجاي (الجدول السعودي)</button>` : "";
   const done = ITEMS.filter(i => i.section === k && i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   return `<div class="page-head"><button class="back" onclick="history.back()">→ رجوع</button><h2>${s.e} ${s.n}</h2></div>` +
-    (open.length ? open.map(itemHTML).join("") : `<div class="empty"><span class="big">${isS ? "🧸" : "✨"}</span>ما فيه شي هنا.<br>اضغطي ＋ تحت عشان تضيفين</div>`) +
+    vacBtn + (open.length ? open.map(itemHTML).join("") : `<div class="empty"><span class="big">${isS ? "🧸" : "✨"}</span>ما فيه شي هنا.<br>اضغطي ＋ تحت عشان تضيفين</div>`) +
     (done.length ? `<details class="donebox"><summary>✓ خلصت (${ar(done.length)}) ⌄</summary>${done.map(itemHTML).join("")}</details>` : "") + syncLine();
 }
 function itemHTML(it){
@@ -364,9 +380,16 @@ function itemHTML(it){
   return `<div class="item ${it.done ? "done" : ""}" id="it_${it.id}"><button class="chk" onclick="toggleDone('${it.id}')" aria-label="تم">${it.done ? "✓" : ""}</button>
     <div class="body" onclick="openEdit('${it.id}')"><div class="t">${esc(it.title)}</div>${it.note ? `<div class="n">${esc(it.note)}</div>` : ""}${thumbsHTML(it)}<div class="chips">${chips.join("")}</div></div></div>`;
 }
+function nextYear(date){ const [y, m, d] = date.split("-").map(Number); return (y + 1) + "-" + pad(m) + "-" + pad(d); }
 function toggleDone(id){
   const it = ITEMS.find(x => x.id === id); if(!it) return;
   const d = !it.done;
+  if(d && it.repeat === "y1" && it.date){ // كل سنة: ما يخلص، ينتقل للسنة الجاية
+    let nd = it.date; while(at(nd, it.time || "09:00") < Date.now()) nd = nextYear(nd);
+    if(nd === it.date) nd = nextYear(nd);
+    upsertLocal({id, date: nd}); if(apiUrl()) queue({action:"upsert", item:{id, date: nd}});
+    toast("✓ وبيذكّركم السنة الجاية 🎂"); setTimeout(render, 300); return;
+  }
   upsertLocal({id, done: d, doneBy: d ? me() : "", doneAt: d ? Date.now() : 0});
   const el = $("it_" + id); if(el){ el.classList.toggle("done", d); el.querySelector(".chk").textContent = d ? "✓" : ""; }
   if(d) toast("✓ خلصت، يعطيك العافية");
@@ -410,7 +433,7 @@ function sultanPage(){
     <div class="s-hero"><div class="s-ill">👶🏻</div><div class="cloud" style="left:84px;top:6px;font-size:34px">☁️</div>
       <h2>Our Sultani World</h2><div class="sub">عالم بيبي سلطان لماما رهف وخاله رنا 💙</div>
       <div class="ages"><div class="age"><small>🎂 عمره</small><b>${a.real}</b></div><div class="age"><small>🍼 عمره المصحح</small><b>${a.corr}</b></div></div></div>` +
-    `<div class="s-says"><div class="av">👶🏻</div><div class="bub"><small>سلطان يقول:</small>${esc(sultanSays())}</div></div>` +
+    `<div class="s-says"><div class="av">👶🏻</div><div class="bub"><small>سلطان يقول:</small>${esc(sultanSays())}</div></div>` + onThisDay() +
     (today.length ? `<div class="sec-title">⏰ اليوم لسلطان <span>${ar(today.length)}</span></div>` + today.map(itemHTML).join("") : "") +
     `<div class="sec-title">عالمه</div><div class="grid">` +
     SSECTIONS.map(s => { const c = openCount(s.k); return `<button class="tile" onclick="go('sec',{k:'${s.k}'})"><div class="em">${s.e}</div><b>${s.n}</b><div class="cnt ${c ? "" : "zero"}">${ar(c)}</div></button>`; }).join("") +
@@ -436,9 +459,11 @@ function openEdit(id){
   const it = id ? ITEMS.find(x => x.id === id) : null;
   const inS = document.body.classList.contains("sultan");
   const defSec = it ? it.section : (VIEW.p === "sec" ? VIEW.k : inS ? "s_doc" : "life");
-  ED = it ? {...it} : {id: uid(), section: defSec, title: "", note: "", date: "", time: "", repeat: /^(talk|series)$/.test(defSec) ? "" : "d1", done: false};
+  ED = it ? {...it} : {id: uid(), section: defSec, title: "", note: "", date: "", time: "", repeat: /^(talk|series)$/.test(defSec) ? "" : /events$/.test(defSec) ? "y1" : "d1", done: false};
+  if(!it && ED.repeat === "y1"){ ED.date = ymd(new Date()); ED.time = "10:00"; }
   ED.when = ED.date ? "date" : "now";
   ED.photos = String(ED.photos || "").split(",").filter(Boolean); ED.uploading = 0;
+  if(isLog(ED.section)) return openLog(it);
   const list = (inS || /^s_/.test(ED.section)) ? SSECTIONS : SECTIONS;
   openSheet(it ? "تعديل التذكير" : (inS ? "💙 تذكير لسلطان" : "🧠 تذكير جديد"), `
     <div class="lbl">وش نتذكر؟</div>
@@ -457,6 +482,7 @@ function openEdit(id){
     <div id="e_dayt" style="margin-top:10px"><div class="lbl" style="margin-top:4px">الساعة كم؟</div><input class="inp" type="time" id="e_time2" value="${ED.time || "20:00"}" onchange="edDraw()"></div>
     <div class="hint" id="e_hint"></div>
     <button class="btn" onclick="saveEdit()">${it ? "حفظ ✓" : "أضيفي ✓"}</button>
+    ${it && !it.done ? `<div class="lbl">⏰ ذكريني بعدين</div><div class="pick"><button class="pk" onclick="snooze('${it.id}',1)">بعد ساعة</button><button class="pk" onclick="snooze('${it.id}',3)">بعد ٣ ساعات</button><button class="pk" onclick="snooze('${it.id}','tom')">بكرة ١٠ الصبح</button></div>` : ""}
     ${it ? `<button class="btn soft sm" onclick="toggleDone('${it.id}');closeSheet()">${it.done ? "↩︎ رجعيه مو مخلّص" : "✓ خلصت"}</button>
       <button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي التذكير</button>
       <div class="hint">✍️ كتبته ${esc(it.by || "")}${it.created ? " · " + dayLabel(it.created) : ""}</div>` : ""}`);
@@ -470,6 +496,8 @@ function edRead(){
 }
 function edSet(k, v){
   edRead(); ED[k] = v;
+  if(k === "repeat" && v === "y1" && ED.when !== "date"){ ED.when = "date"; if(!$("e_date").value){ $("e_date").value = ymd(new Date()); $("e_time").value = "10:00"; } }
+  if(k === "when" && v === "now" && ED.repeat === "y1") ED.repeat = "";
   if(k === "when" && v === "date" && !$("e_date").value){ $("e_date").value = ymd(new Date()); const d = new Date(Date.now() + 36e5); $("e_time").value = pad(d.getHours()) + ":00"; }
   if(k === "section"){ document.querySelectorAll("#e_sec .pk").forEach(b => b.classList.toggle("on", b.getAttribute("onclick").includes("'" + v + "'"))); }
   edDraw();
@@ -513,6 +541,110 @@ function delItem(id){
   ITEMS = ITEMS.filter(x => x.id !== id); save();
   if(apiUrl()) queue({action:"delete", id});
   closeSheet(); toast("انحذف");
+}
+
+
+/* ---------- ذكريني بعدين ---------- */
+function snooze(id, h){
+  const it = ITEMS.find(x => x.id === id); if(!it) return;
+  let d;
+  if(h === "tom"){ d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); }
+  else { d = new Date(Date.now() + h * 36e5); d.setSeconds(0, 0); if(d.getHours() < 9){ d.setHours(9, 0, 0, 0); } }
+  const patch = {id, date: ymd(d), time: pad(d.getHours()) + ":" + pad(d.getMinutes())};
+  upsertLocal(patch); if(apiUrl()) queue({action:"upsert", item: patch});
+  closeSheet(); toast("⏰ بيذكّركم " + dayLabel(d.getTime()) + " " + t12(patch.time));
+}
+
+/* ---------- جدول التطعيمات (الجدول السعودي) ---------- */
+const VACCINES = [
+  [2, "تطعيم الشهرين", "السداسي + المكورات الرئوية + الروتا"],
+  [4, "تطعيم ٤ شهور", "السداسي + المكورات الرئوية + الروتا"],
+  [6, "تطعيم ٦ شهور", "السداسي + المكورات الرئوية + شلل الأطفال الفموي"],
+  [9, "تطعيم ٩ شهور", "الحصبة + المكورات السحائية"],
+  [12, "تطعيم السنة", "MMR + المكورات الرئوية + المكورات السحائية + شلل الأطفال الفموي"],
+  [18, "تطعيم سنة ونص", "الثلاثي + الهيموفلس + شلل الأطفال + MMR + الجديري + الكبد أ"],
+  [24, "تطعيم السنتين", "الكبد الوبائي أ"],
+  [48, "تطعيم المدرسة (٤-٦ سنوات)", "الثلاثي + شلل الأطفال + MMR + الجديري"]
+];
+function addVaccines(){
+  if(!SULTAN.birth) return;
+  const b = new Date(SULTAN.birth + "T00:00:00"); let n = 0;
+  VACCINES.forEach(([m, t, what]) => {
+    const due = new Date(b); due.setMonth(due.getMonth() + m);
+    if(due.getTime() < Date.now() - 864e5) return; // فات
+    const rem = new Date(due); rem.setDate(rem.getDate() - 7);
+    const remD = rem.getTime() < Date.now() ? new Date() : rem;
+    const item = {id: "vac_" + m, section: "s_doc", title: "💉 " + t + " · موعده " + ar(due.getDate()) + "/" + ar(due.getMonth() + 1) + "/" + ar(due.getFullYear()),
+      note: what + "\nحسب جدول التطعيمات السعودي، تأكدوا من كرت التطعيم والمركز. يذكّركم من قبله بأسبوع كل يومين لين تحطون ✓ (يعني حجزتوا أو خلص).",
+      date: ymd(remD), time: "10:00", repeat: "d2", photos: "", by: me(), created: Date.now(), done: false};
+    upsertLocal(item); if(apiUrl()) OUTBOX.push({action:"upsert", item, quiet: true}); n++;
+  });
+  save(); sync(); render(); toast(n ? "💉 انضاف " + ar(n) + " تطعيمات" : "ما فيه تطعيمات جاية");
+}
+
+/* ---------- ذكرياته + وزنه وطوله ---------- */
+const fmtDate = ds => { if(!ds) return ""; const [y, m, d] = ds.split("-").map(Number); return ar(d) + " " + ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][m - 1] + " " + ar(y); };
+function ageAt(ds){
+  if(!SULTAN.birth || !ds) return "";
+  const b = new Date(SULTAN.birth + "T00:00:00"), d = new Date(ds + "T00:00:00");
+  let m = (d.getFullYear() - b.getFullYear()) * 12 + d.getMonth() - b.getMonth(); if(d.getDate() < b.getDate()) m--;
+  const ref = new Date(b); ref.setMonth(ref.getMonth() + m); const days = Math.round((d - ref) / 864e5);
+  if(m <= 0) return "عمره " + dd(Math.max(0, Math.round((d - b) / 864e5)));
+  return "عمره " + (m === 1 ? "شهر" : m === 2 ? "شهرين" : ar(m) + (m <= 10 ? " شهور" : " شهر")) + (days ? " و" + dd(days) : "");
+}
+const parseG = n => { const o = {}; String(n || "").split(";").forEach(p => { const [k, v] = p.split("="); if(k && v) o[k.trim()] = v.trim(); }); return o; };
+function logPage(k){
+  const s = secOf(k), list = ITEMS.filter(i => i.section === k).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
+  let body;
+  if(k === "s_mem") body = list.length ? list.map(it => `<div class="mem" onclick="openEdit('${it.id}')"><div class="md">${fmtDate(it.date)} · ${esc(ageAt(it.date))}</div><div class="mt">${esc(it.title)}</div>${it.note ? `<div class="n">${esc(it.note)}</div>` : ""}${thumbsHTML(it)}</div>`).join("")
+    : `<div class="empty"><span class="big">📸</span>هنا نحفظ أول مرة يسويها أشياء.<br>أول ضحكة، أول مرة يقلب… اضغطي ＋</div>`;
+  else body = list.length ? `<div class="gtab"><div class="gr gh"><span>التاريخ</span><span>⚖️ الوزن</span><span>📏 الطول</span><span>🧠 الرأس</span></div>` + list.map((it, i) => {
+      const g = parseG(it.note), p = list[i + 1] ? parseG(list[i + 1].note) : {};
+      const df = (a, b, u) => a && b ? `<small>${+a - +b >= 0 ? "+" : ""}${ar((+a - +b).toFixed(u === "kg" ? 2 : 1).replace(/\.?0+$/, ""))}</small>` : "";
+      return `<div class="gr" onclick="openEdit('${it.id}')"><span>${fmtDate(it.date)}<small>${esc(ageAt(it.date))}</small></span><span>${g.w ? ar(g.w) + " كجم" : "—"}${df(g.w, p.w, "kg")}</span><span>${g.l ? ar(g.l) + " سم" : "—"}${df(g.l, p.l)}</span><span>${g.h ? ar(g.h) + " سم" : "—"}${df(g.h, p.h)}</span></div>`;
+    }).join("") + `</div>` : `<div class="empty"><span class="big">📏</span>سجلي وزنه وطوله بعد كل زيارة دكتور<br>وتشوفون كيف يكبر. اضغطي ＋</div>`;
+  return `<div class="page-head"><button class="back" onclick="history.back()">→ رجوع</button><h2>${s.e} ${s.n}</h2></div>` + body + syncLine();
+}
+function onThisDay(){
+  const t = new Date(), md = "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+  const m = ITEMS.filter(i => i.section === "s_mem" && i.date && i.date.endsWith(md) && i.date.slice(0, 4) < String(t.getFullYear()));
+  if(!m.length) return "";
+  return `<div class="sec-title">💭 في مثل هذا اليوم</div>` + m.map(it => `<div class="mem" onclick="openEdit('${it.id}')"><div class="md">${(n => n === 1 ? "قبل سنة" : n === 2 ? "قبل سنتين" : "قبل " + ar(n) + " سنين")(t.getFullYear() - +it.date.slice(0, 4))} · ${esc(ageAt(it.date))}</div><div class="mt">${esc(it.title)}</div>${thumbsHTML(it)}</div>`).join("");
+}
+function openLog(it){
+  const mem = ED.section === "s_mem", g = parseG(ED.note);
+  if(!ED.date) ED.date = ymd(new Date());
+  openSheet(it ? (mem ? "📸 تعديل الذكرى" : "📏 تعديل القياس") : (mem ? "📸 ذكرى جديدة" : "📏 قياس جديد"), (mem ? `
+    <div class="lbl">وش صار؟</div>
+    <input class="inp" id="e_title" placeholder="مثلًا: أول مرة ضحك بصوت 😍" value="${esc(ED.title)}" maxlength="200">
+    <div class="lbl">📝 تفاصيل (اختياري)</div><textarea class="inp" id="e_note" placeholder="وين كنا، مين كان موجود…">${esc(ED.note)}</textarea>
+    <div class="opts"><button class="opt ${ED.photos.length ? "hide" : ""}" id="o_ph" onclick="pickPhoto()">📷 أضيفي صورة</button></div>
+    <div id="b_ph" class="${ED.photos.length ? "" : "hide"}"><div class="lbl">📷 الصور</div><div class="photos" id="e_photos"></div></div>
+    <input type="file" id="e_file" accept="image/*" multiple class="hide" onchange="addPhotos(this.files)">` : `
+    <div class="row2"><div><div class="lbl">⚖️ الوزن (كجم)</div><input class="inp" id="g_w" type="number" step="0.01" inputmode="decimal" placeholder="6.2" value="${esc(g.w || "")}"></div>
+      <div><div class="lbl">📏 الطول (سم)</div><input class="inp" id="g_l" type="number" step="0.1" inputmode="decimal" placeholder="62" value="${esc(g.l || "")}"></div></div>
+    <div class="lbl">🧠 محيط الرأس (سم، اختياري)</div><input class="inp" id="g_h" type="number" step="0.1" inputmode="decimal" placeholder="40" value="${esc(g.h || "")}">
+    <div class="lbl">📝 ملاحظة الدكتور (اختياري)</div><input class="inp" id="g_n" placeholder="مثلًا: ماشي ممتاز ما شاء الله" value="${esc(g.n || "")}">`) + `
+    <div class="lbl">📅 متى؟</div><input class="inp" type="date" id="e_date" value="${ED.date}">
+    <button class="btn" onclick="saveLog()">${it ? "حفظ ✓" : "احفظي ✓"}</button>
+    ${it ? `<button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي</button><div class="hint">✍️ ${esc(it.by || "")}</div>` : ""}`);
+  if(mem) drawEdPhotos();
+}
+function saveLog(){
+  const mem = ED.section === "s_mem", date = $("e_date").value || ymd(new Date());
+  let title, note;
+  if(mem){ title = $("e_title").value.trim(); note = $("e_note").value.trim(); if(!title){ toast("اكتبي وش صار"); return; } if(ED.uploading){ toast("لحظة، الصورة تترفع…"); return; } }
+  else {
+    const w = $("g_w").value.trim(), l = $("g_l").value.trim(), h = $("g_h").value.trim(), n = $("g_n").value.replace(/[;=]/g, " ").trim();
+    if(!w && !l && !h){ toast("اكتبي الوزن أو الطول"); return; }
+    title = [w && "⚖️ " + w + " كجم", l && "📏 " + l + " سم", h && "🧠 " + h + " سم"].filter(Boolean).join(" · ");
+    note = [w && "w=" + w, l && "l=" + l, h && "h=" + h, n && "n=" + n].filter(Boolean).join(";");
+  }
+  const isNew = !ITEMS.some(x => x.id === ED.id);
+  const item = {id: ED.id, section: ED.section, title, note, date, time: "", repeat: "", photos: (ED.photos || []).join(","), done: true};
+  if(isNew){ item.by = me(); item.created = Date.now(); }
+  upsertLocal(item); if(apiUrl()) queue({action:"upsert", item, quiet: true});
+  closeSheet(); toast(isNew ? (mem ? "📸 انحفظت الذكرى 💙" : "📏 انحفظ ✓") : "انحفظ ✓");
 }
 
 /* ---------- الصور ---------- */
