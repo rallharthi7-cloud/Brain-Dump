@@ -59,8 +59,8 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .az-card span{font-size:30px}.az-card b{display:block;font-size:16px;color:#6B4585}.az-card small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}
 .az{display:block;width:100%;text-align:right;border:0;background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 8px rgba(60,40,70,.07);font-family:inherit;color:inherit;transition:opacity .2s}
 .az.done{opacity:.5}.az-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.az-h b{color:#6B4585;font-size:15px}
-.az-n{min-width:42px;height:42px;border-radius:50%;background:#F3E9F7;color:#6B4585;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;padding:0 6px}
-.az.done .az-n{background:#6B4585;color:#fff}.az-x{font-size:19px;line-height:1.9;font-weight:500}.az-f{font-size:13px;color:var(--muted);margin-top:8px}
+.az-c{margin-inline-start:auto;margin-inline-end:10px;font-size:13px;color:var(--muted)}.az-n{min-width:38px;height:38px;border-radius:12px;border:2px solid #C9B3D6;background:#fff;color:#6B4585;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;padding:0 6px}
+.az.done .az-n{background:#6B4585;border-color:#6B4585;color:#fff}.az-x{font-size:19px;line-height:1.9;font-weight:500}.az-f{font-size:13px;color:var(--muted);margin-top:8px}
 .az-prog{height:8px;background:#EEE6F1;border-radius:8px;overflow:hidden}.az-prog span{display:block;height:100%;background:#6B4585;border-radius:8px}
 .quote{background:linear-gradient(135deg,#F3E9F7,#FBEFF4);border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:16px;font-weight:600;color:#6B4585;text-align:center;line-height:1.6}
 /* cards */
@@ -209,7 +209,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09r";
+const BUILD = "2026-12-09s";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -346,7 +346,7 @@ function render(){
   $("fab").classList.remove("hide"); drawTabs();
   if(VIEW.p === "sultan") app.innerHTML = sultanPage();
   else if(VIEW.p === "sec") app.innerHTML = secPage(VIEW.k);
-  else if(VIEW.p === "azkar") app.innerHTML = azkarPage();
+  else if(VIEW.p === "azkar"){ app.innerHTML = azkarPage(); $("fab").classList.add("hide"); }
   else app.innerHTML = homePage();
 }
 function drawTabs(){
@@ -515,15 +515,15 @@ function azkarPage(){
     <div class="pick" style="margin-bottom:12px"><button class="pk ${t === "m" ? "on" : ""}" onclick="go('azkar',{t:'m'})">🌅 الصباح</button><button class="pk ${t === "e" ? "on" : ""}" onclick="go('azkar',{t:'e'})">🌙 المساء</button></div>
     <div class="quote">✨ سنة اليوم: ${esc(sunnahOfDay())}</div>
     <div class="az-prog"><span style="width:${Math.round(doneN / L.length * 100)}%"></span></div>
-    <div style="color:var(--muted);font-size:14px;margin:6px 0 12px;text-align:center">${doneN === L.length ? "ما شاء الله، خلصتيها كلها 💜 الله يحفظك" : "خلصتي " + ar(doneN) + " من " + ar(L.length) + " · اضغطي على الذكر كل ما قلتيه"}</div>` +
+    <div style="color:var(--muted);font-size:14px;margin:6px 0 12px;text-align:center">${doneN === L.length ? "ما شاء الله، خلصتيها كلها 💜 الله يحفظك" : "خلصتي " + ar(doneN) + " من " + ar(L.length) + " · اقرئي الذكر وحطي عليه ✓"}</div>` +
     L.map((z, i) => { const l = left(i); return `<button class="az ${l === 0 ? "done" : ""}" onclick="azTap('${t}',${i})">
-      <div class="az-h"><b>${esc(z.t)}</b><span class="az-n">${l === 0 ? "✓" : ar(l)}</span></div>
+      <div class="az-h"><b>${esc(z.t)}</b><span class="az-c">${z.n === 1 ? "مرة" : z.n === 2 ? "مرتين" : ar(z.n) + (z.n <= 10 ? " مرات" : " مرة")}</span><span class="az-n">${l === 0 ? "✓" : ""}</span></div>
       <div class="az-x">${esc(z.x)}</div>${z.f ? `<div class="az-f">${esc(z.f)}</div>` : ""}</button>`; }).join("") +
     `<button class="btn soft" style="margin:6px 0 20px" onclick="azReset('${t}')">↺ ابدئي من جديد</button>`;
 }
 function azTap(t, i){
   const L = azList(t), st = store.get(azKey(t), {}) || {}, cur = st[i] == null ? L[i].n : st[i];
-  if(cur === 0) return; st[i] = cur - 1; store.set(azKey(t), st);
+  st[i] = cur === 0 ? L[i].n : 0; store.set(azKey(t), st);
   try{ navigator.vibrate && navigator.vibrate(st[i] === 0 ? 30 : 8); }catch(e){}
   const y = window.scrollY; render(); window.scrollTo(0, y);
   if(st[i] === 0){ const el = document.querySelectorAll(".az")[i + 1]; if(el && !el.classList.contains("done")) el.scrollIntoView({behavior: "smooth", block: "center"}); }
