@@ -55,6 +55,13 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .snz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px;margin-bottom:8px}
 .snz .sb{width:46px;height:46px;border-radius:14px;border:0;background:var(--accentL,#F1E8F6);color:var(--accent);font-size:24px;font-weight:700}
 .snz .sv{flex:1;text-align:center;font-weight:700;font-size:17px}.snz .sv small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.az-card{display:flex;gap:12px;align-items:center;width:100%;text-align:right;border:0;background:var(--card);border-radius:18px;padding:12px 14px;margin:0 0 16px;box-shadow:0 2px 8px rgba(60,40,70,.07);font-family:inherit;color:inherit}
+.az-card span{font-size:30px}.az-card b{display:block;font-size:16px;color:#6B4585}.az-card small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}
+.az{display:block;width:100%;text-align:right;border:0;background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 8px rgba(60,40,70,.07);font-family:inherit;color:inherit;transition:opacity .2s}
+.az.done{opacity:.5}.az-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.az-h b{color:#6B4585;font-size:15px}
+.az-n{min-width:42px;height:42px;border-radius:50%;background:#F3E9F7;color:#6B4585;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;padding:0 6px}
+.az.done .az-n{background:#6B4585;color:#fff}.az-x{font-size:19px;line-height:1.9;font-weight:500}.az-f{font-size:13px;color:var(--muted);margin-top:8px}
+.az-prog{height:8px;background:#EEE6F1;border-radius:8px;overflow:hidden}.az-prog span{display:block;height:100%;background:#6B4585;border-radius:8px}
 .quote{background:linear-gradient(135deg,#F3E9F7,#FBEFF4);border-radius:18px;padding:14px 16px;margin:0 0 16px;font-size:16px;font-weight:600;color:#6B4585;text-align:center;line-height:1.6}
 /* cards */
 .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 2px 12px rgba(60,40,70,.06);margin-bottom:12px}
@@ -202,7 +209,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09p";
+const BUILD = "2026-12-09q";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -228,12 +235,14 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem("bd_" + k, JSON.stringify(v)); }catch(e){} }
 };
+let OPEN_AZ = /open=azkar/.test(location.hash); if(OPEN_AZ) history.replaceState(null, "", location.pathname);
+if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.open === "azkar" && me()) go("azkar"); });
 (function(){ const m = location.hash.match(/api=([^&]+)/); if(m){ store.set("api", decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname); } })();
 const cleanApi = v => { const m = String(v || "").match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/); return m ? m[0] : ""; };
 const apiUrl = () => cleanApi(store.get("api", ""));
 const me = () => store.get("who", "");
 let ITEMS = store.get("items", []), OUTBOX = store.get("outbox", []);
-let VIEW = {p:"home"}, syncState = "", lastPull = store.get("lastPull", 0);
+let VIEW = {p: OPEN_AZ ? "azkar" : "home"}, syncState = "", lastPull = store.get("lastPull", 0);
 function save(){ store.set("items", ITEMS); store.set("outbox", OUTBOX); }
 
 /* ---------- أدوات ---------- */
@@ -337,6 +346,7 @@ function render(){
   $("fab").classList.remove("hide"); drawTabs();
   if(VIEW.p === "sultan") app.innerHTML = sultanPage();
   else if(VIEW.p === "sec") app.innerHTML = secPage(VIEW.k);
+  else if(VIEW.p === "azkar") app.innerHTML = azkarPage();
   else app.innerHTML = homePage();
 }
 function drawTabs(){
@@ -393,7 +403,7 @@ function homePage(){
   const wk = Date.now() + 7 * 864e5;
   const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
   const hr = new Date().getHours(), greet = hr < 12 ? "صباح الخير" : "مساء الخير";
-  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + banners() +
+  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + (azkarOn() ? `<button class="az-card" onclick="go('azkar')"><span>📿</span><div><b>${azDefault() === "m" ? "أذكار الصباح" : "أذكار المساء"}</b><small>✨ سنة اليوم: ${esc(sunnahOfDay())}</small></div></button>` : "") + banners() +
     `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
     (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
     `<div class="sec-title">الأقسام</div><div class="grid">` +
@@ -468,6 +478,57 @@ const sultanSays = () => {
   const i = freshPick(isM ? "sm" : "sk", pool.length);
   return pool[i];
 };
+/* ---------- 📿 الأذكار ---------- */
+const AZ_COMMON = [
+  {t:"آية الكرسي", x:"الله لا إله إلا هو الحي القيوم، لا تأخذه سنة ولا نوم، له ما في السماوات وما في الأرض، من ذا الذي يشفع عنده إلا بإذنه، يعلم ما بين أيديهم وما خلفهم، ولا يحيطون بشيء من علمه إلا بما شاء، وسع كرسيه السماوات والأرض، ولا يؤوده حفظهما، وهو العلي العظيم.", n:1, f:"من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح"},
+  {t:"سورة الإخلاص", x:"بسم الله الرحمن الرحيم: قل هو الله أحد، الله الصمد، لم يلد ولم يولد، ولم يكن له كفوًا أحد.", n:3},
+  {t:"سورة الفلق", x:"بسم الله الرحمن الرحيم: قل أعوذ برب الفلق، من شر ما خلق، ومن شر غاسق إذا وقب، ومن شر النفاثات في العقد، ومن شر حاسد إذا حسد.", n:3},
+  {t:"سورة الناس", x:"بسم الله الرحمن الرحيم: قل أعوذ برب الناس، ملك الناس، إله الناس، من شر الوسواس الخناس، الذي يوسوس في صدور الناس، من الجنة والناس.", n:3, f:"الإخلاص والمعوذتين ثلاث مرات تكفيك من كل شيء"},
+  {t:"سيد الاستغفار", x:"اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت.", n:1, f:"من قاله موقنًا به فمات من يومه دخل الجنة"},
+  {t:"حصن", x:"بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم.", n:3, f:"لم يضره شيء"},
+  {t:"رضا", x:"رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًا.", n:3},
+  {t:"توكل", x:"حسبي الله لا إله إلا هو، عليه توكلت، وهو رب العرش العظيم.", n:7},
+  {t:"عافية", x:"اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.", n:3},
+  {t:"استغاثة", x:"يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين.", n:1},
+  {t:"التهليل", x:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير.", n:10},
+  {t:"التسبيح", x:"سبحان الله وبحمده.", n:100, f:"حُطّت خطاياه وإن كانت مثل زبد البحر"},
+  {t:"الحوقلة", x:"لا حول ولا قوة إلا بالله.", n:10, f:"كنز من كنوز الجنة"},
+  {t:"الصلاة الإبراهيمية", x:"اللهم صلِّ على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد. اللهم بارك على محمد وعلى آل محمد، كما باركت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد.", n:10, f:"من صلى علي صلاة صلى الله عليه بها عشرًا"},
+  {t:"الاستغفار", x:"أستغفر الله وأتوب إليه.", n:100}
+];
+const AZ_M = [{t:"أصبحنا", x:"أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.", n:1},
+  {t:"بك أصبحنا", x:"اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.", n:1}];
+const AZ_E = [{t:"أمسينا", x:"أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.", n:1},
+  {t:"بك أمسينا", x:"اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.", n:1},
+  {t:"كلمات الله التامات", x:"أعوذ بكلمات الله التامات من شر ما خلق.", n:3}];
+const AZ_SULTAN = {t:"تحصين سلطان 👶🏻", x:"أعيذك بكلمات الله التامة، من كل شيطان وهامة، ومن كل عين لامة.", n:3, f:"كان النبي ﷺ يعوّذ بها الحسن والحسين"};
+const SUNNAH = ["صلاة الضحى ركعتين، ولو قصيرة ☀️", "ابدئي باليمين في لبسك وأكلك ودخولك 🤲", "السواك قبل الصلاة، سنة سهلة وأجرها كبير", "ركعتين بعد الوضوء", "التبسم في وجه أختك صدقة 😊", "قولي «بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله» إذا طلعتي من البيت", "ادعي بين الأذان والإقامة، دعاء ما يُرد", "سبحان الله ٣٣، والحمدلله ٣٣، والله أكبر ٣٤ بعد كل صلاة", "اقرئي سورة الملك قبل النوم 🌙", "نامي على جنبك اليمين، وقولي «باسمك اللهم أموت وأحيا»", "صدقة ولو بشي بسيط، تدفع البلاء", "الوتر قبل النوم ولو ركعة 🌙", "سمّي الله قبل الأكل، واحمديه بعده", "سلّمي على من تعرفين ومن لا تعرفين", "صلة رحم: رسالة حلوة لتوتو أو بابا 💜", "الاستغفار ١٠٠ مرة، يفتح الأبواب المقفلة", "قولي «سبحان الله وبحمده، سبحان الله العظيم»، ثقيلة في الميزان", "اقرئي ولو صفحة من القرآن اليوم 📖", "ادعي لأحد بظهر الغيب، والملك يقول: ولك بمثل", "إذا عصّبتي: اسكتي، أو توضي ✨"];
+const sunnahOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return SUNNAH[n % SUNNAH.length]; };
+const azDefault = () => new Date().getHours() >= 15 || new Date().getHours() < 4 ? "e" : "m";
+const azKey = t => "az_" + ymd(new Date()) + "_" + t;
+function azList(t){ return (t === "m" ? AZ_M : AZ_E).concat(AZ_COMMON).concat(me() === "رهف" ? [AZ_SULTAN] : []); }
+function azkarPage(){
+  const t = VIEW.t || azDefault(), L = azList(t), st = store.get(azKey(t), {}) || {};
+  const left = i => st[i] == null ? L[i].n : st[i];
+  const doneN = L.filter((z, i) => left(i) === 0).length;
+  return `<div class="page-head"><button class="back" onclick="go('home')">→ رجوع</button><h2>📿 الأذكار</h2></div>
+    <div class="pick" style="margin-bottom:12px"><button class="pk ${t === "m" ? "on" : ""}" onclick="go('azkar',{t:'m'})">🌅 الصباح</button><button class="pk ${t === "e" ? "on" : ""}" onclick="go('azkar',{t:'e'})">🌙 المساء</button></div>
+    <div class="quote">✨ سنة اليوم: ${esc(sunnahOfDay())}</div>
+    <div class="az-prog"><span style="width:${Math.round(doneN / L.length * 100)}%"></span></div>
+    <div style="color:var(--muted);font-size:14px;margin:6px 0 12px;text-align:center">${doneN === L.length ? "ما شاء الله، خلصتيها كلها 💜 الله يحفظك" : "خلصتي " + ar(doneN) + " من " + ar(L.length) + " · اضغطي على الذكر كل ما قلتيه"}</div>` +
+    L.map((z, i) => { const l = left(i); return `<button class="az ${l === 0 ? "done" : ""}" onclick="azTap('${t}',${i})">
+      <div class="az-h"><b>${esc(z.t)}</b><span class="az-n">${l === 0 ? "✓" : ar(l)}</span></div>
+      <div class="az-x">${esc(z.x)}</div>${z.f ? `<div class="az-f">${esc(z.f)}</div>` : ""}</button>`; }).join("") +
+    `<button class="btn soft" style="margin:6px 0 20px" onclick="azReset('${t}')">↺ ابدئي من جديد</button>`;
+}
+function azTap(t, i){
+  const L = azList(t), st = store.get(azKey(t), {}) || {}, cur = st[i] == null ? L[i].n : st[i];
+  if(cur === 0) return; st[i] = cur - 1; store.set(azKey(t), st);
+  try{ navigator.vibrate && navigator.vibrate(st[i] === 0 ? 30 : 8); }catch(e){}
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+  if(st[i] === 0){ const el = document.querySelectorAll(".az")[i + 1]; if(el && !el.classList.contains("done")) el.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function azReset(t){ store.set(azKey(t), {}); render(); window.scrollTo(0, 0); }
 function sultanPage(){
   const a = ages() || {real: "—", corr: "—"};
   const today = ITEMS.filter(i => /^s_/.test(i.section) && dueToday(i)).sort(byNext);

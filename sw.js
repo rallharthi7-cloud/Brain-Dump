@@ -21,13 +21,14 @@ self.addEventListener("push", e => e.waitUntil((async () => {
     }
   }catch(err){}
   if(!items.length) items = [{id: "x" + Date.now(), title: "🧠 Brain Dump", body: "عندك تذكير، افتحي التطبيق"}];
-  await Promise.all(items.map(n => self.registration.showNotification(n.title, {body: n.body, tag: n.id, icon: "icon-192.png", badge: "icon-192.png", data: {url: "./"}, lang: "ar", dir: "rtl"})));
+  await Promise.all(items.map(n => self.registration.showNotification(n.title, {body: n.body, tag: n.id, icon: "icon-192.png", badge: "icon-192.png", data: {url: "./", open: /أذكار/.test(n.title || "") ? "azkar" : ""}, lang: "ar", dir: "rtl"})));
 })()));
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil((async () => {
+    const open = (e.notification.data || {}).open || "";
     const all = await self.clients.matchAll({type: "window", includeUncontrolled: true});
-    if(all.length) return all[0].focus();
-    return self.clients.openWindow(self.registration.scope);
+    if(all.length){ const c = await all[0].focus(); if(open) (c || all[0]).postMessage({open}); return; }
+    return self.clients.openWindow(self.registration.scope + (open ? "#open=" + open : ""));
   })());
 });
