@@ -77,7 +77,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 
 function api_(req) {
   const a = req.action || 'all';
-  if (a === 'all') return { ok: true, items: readAll_().map(clean_), sultan: SULTAN, waterOff: waterOff_(), now: Date.now() };
+  if (a === 'all') return { ok: true, items: readAll_().map(clean_), sultan: SULTAN, waterOff: waterOff_(), azkarOn: azkarOn_(), now: Date.now() };
   if (a === 'vapid') return { ok: true, key: vapidKeys_().pub };
   if (a === 'inbox') return inbox_(req);
   if (a === 'pushsub') return pushSub_(req);
@@ -162,6 +162,7 @@ function tick() {
     if (def.length) { pr.deleteProperty('DEFER'); notes.push.apply(notes, def); }
     notes.push.apply(notes, sultanTick_(now));
     notes.push.apply(notes, waterTick_(now));
+    notes.push.apply(notes, azkarTick_(now));
     readAll_().forEach(function (it) {
       if (it.done || !it.next || it.next > now + 60000) return;
       const name = SECTION_NAMES[it.section] || '🧠';
@@ -174,8 +175,8 @@ function tick() {
   } finally { lock.releaseLock(); }
 }
 
-/* رسائل سلطان: كل ساعتين على الساعة بالضبط من ٩ الصبح لين ١١ الليل، لكل وحدة رسالة غير الثانية */
-const SULTAN_TIMES = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00'];
+/* رسائل سلطان: ٤ مرات باليوم (كل ٤ ساعات)، لكل وحدة رسالة غير الثانية */
+const SULTAN_TIMES = ['11:00', '15:00', '19:00', '23:00'];
 const SQ_ALL = ["{w}، أنا فخور فيك، تسوين أشياء كثير وأنا شايفك 💙", "{w}، لا تتعبين نفسك زيادة، أنا أبيك مرتاحة 💙", "{w}، ابتسمي، أنا أحب ضحكتك 😄", "{w}، كل شي بيكون تمام، أنا هنا 💙", "اشربي موية يا {w}، أنا شربت حليبي 🍼", "{w}، أنتِ أحلى وحدة بعالمي 💙", "{w}، اليوم يومنا، خلّيه حلو 💙", "أنا صغير بس أحس فيك يا {w}، شكراً على كل شي 💙", "{w}، لا تحاتين، الله معنا 💙", "{w}، أبيك تفرحين اليوم بشي صغير 🌸", "{w}، ترى أنا أحبك حتى وأنا أصيح 😅💙", "{w}، كل ما تضمّيني أنسى كل شي 💙", "{w}، الحمدلله على كل شي، وأولها أنتم 💙", "{w}، أنا أكبر كل يوم بفضلكم 🌱", "{w}، لا تقارنين نفسك بأحد، أنتِ الأحلى عندي 💙", "{w}، شكراً إنك دايم موجودة 💙", "{w}، ارتاحي شوي، الدنيا ما بتطير ☁️", "{w}، أنا وأنتِ فريق 💙", "{w}، لو أقدر أتكلم كان قلت لك: أحبك وايد 💙", "{w}، كل يوم معك مغامرة حلوة ⭐", "{w}، حسيت إنك تعبانة اليوم، حتى لو ما قلتي. تعالي ضميني وارتاحي شوي 💙", "{w}، أدري إنك تسوين كل شي وما أحد ينتبه، بس أنا منتبه 💙", "{w}، لما تكونين قلقانة أحس فيك، لا تشيلين هم، كل شي بيعدي 💙", "{w}، يمكن ما أقدر أقولها الحين، بس أنا أعرف كم تحبيني 💙", "{w}، حتى في الأيام الصعبة، وجودك يكفيني 💙", "{w}، إذا ضاق صدرك تذكري إن فيه ولد صغير يشوفك أحلى شي بالدنيا 💙", "{w}، أحلى شي في يومي لما أشوف وجهك 💙", "{w}، كل مرة تبتسمين لي، أحس الدنيا أمان 💙", "{w}، أدري إنك أحيانًا تحسين إنك مقصرة، بس والله أنتِ كافية وزيادة 💙", "{w}، قلبي الصغير يعرفك من قبل ما أشوفك 💙", "{w}، لا تنسين نفسك وأنتِ تهتمين فيني، أنتِ بعد تستاهلين أحد يدلعك 💙"];
 const SQ_MAMA = ["ماما، أنا أحس بأمان بس وأنتِ جنبي 💙", "ماما، ريحتك أحلى ريحة بالدنيا 👶🏻", "ماما، أنتِ أحلى ماما بالعالم كله 💙", "ماما، لما تغنين لي أنام على طول 🎶", "ماما، صوتك أول صوت عرفته 💙", "ماما، شكراً إنك صبرتي علي 💙", "ماما، اليوم بعطيك ابتسامة خاصة لك بس 😄", "ماما، أعرف إنك تعبتي عشاني، الله يعطيك العافية 💙"];
 const SQ_KHALA = ["خالة نانا، أنتِ الخالة الأحلى، لا تقولين لأحد 🤫💙", "خالة نانا، أنتِ اللي تضحكيني دايم 💙", "خالة نانا، علميني أشياء حلوة لما أكبر ✨", "خالة نانا، شكراً إنك تساعدين ماما 💙", "خالة نانا، أنا وأنتِ بنصير أصحاب 💙", "خالة نانا، وجودك حولي يخليني أحس إني محظوظ 💙", "خالة نانا، كل ما تجين يصير يومي أحلى 💙"];
@@ -215,8 +216,15 @@ function prefs_(req) {
   const who = String(req.who || ''); if (!who) return { ok: false, error: 'no who' };
   let off = waterOff_().filter(function (x) { return x !== who; });
   if (req.water === false || String(req.water) === 'false') off.push(who);
-  PropertiesService.getScriptProperties().setProperty('WATER_OFF', JSON.stringify(off));
-  return { ok: true, waterOff: off };
+  if (req.water != null) PropertiesService.getScriptProperties().setProperty('WATER_OFF', JSON.stringify(off));
+  else off = waterOff_();
+  let az = azkarOn_();
+  if (req.azkar != null) {
+    az = az.filter(function (x) { return x !== who; });
+    if (req.azkar === true || String(req.azkar) === 'true') az.push(who);
+    PropertiesService.getScriptProperties().setProperty('AZKAR_ON', JSON.stringify(az));
+  }
+  return { ok: true, waterOff: off, azkarOn: az };
 }
 function waterTick_(now) {
   const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
@@ -227,6 +235,21 @@ function waterTick_(now) {
   pr.setProperty('WLAST', slot);
   const off = waterOff_();
   return ['رنا', 'رهف'].filter(function (n) { return off.indexOf(n) < 0; }).map(function (n) { return { to: n, title: '👶🏻💧 سلطان يذكّركم', body: w[1] }; });
+}
+
+/* الأذكار: الصباح ٩ والمساء ٥ العصر (قبل المغرب)، لمن شغّلتها (الأساس: رهف) */
+const AZKAR = [
+  ['09:00', '🌅 أذكار الصباح', 'صباح الخير {n} 💜 لا تنسين أذكار الصباح، تحفظك وتحفظ سلطان بإذن الله ✨'],
+  ['17:00', '🌙 أذكار المساء', 'قبل المغرب يا {n} 💜 وقت أذكار المساء، دقايق وترتاحين ✨']];
+function azkarOn_() { const v = PropertiesService.getScriptProperties().getProperty('AZKAR_ON'); return v ? JSON.parse(v) : ['رهف']; }
+function azkarTick_(now) {
+  const hm = Utilities.formatDate(new Date(now), TZ, 'HH:mm'), mins = Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+  const z = AZKAR.filter(function (x) { const m = Number(x[0].slice(0, 2)) * 60; return mins >= m && mins < m + 30; })[0];
+  if (!z) return [];
+  const slot = ymd_(now) + ' ' + z[0], pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('ZLAST') === slot) return [];
+  pr.setProperty('ZLAST', slot);
+  return azkarOn_().map(function (n) { return { to: n, title: z[1], body: z[2].replace('{n}', n) }; });
 }
 
 /** شغليها مرة وحدة بعد اللصق */
