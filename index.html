@@ -211,7 +211,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09y";
+const BUILD = "2026-12-09z";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -413,7 +413,7 @@ function homePage(){
   const wk = Date.now() + 7 * 864e5;
   const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
   const hr = new Date().getHours(), greet = hr < 12 ? "صباح الخير" : "مساء الخير";
-  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + (azkarOn() ? `<button class="az-card" onclick="go('azkar')"><span>📿</span><div><b>${({m: "أذكار الصباح", e: "أذكار المساء", s: "أذكار النوم"})[azDefault()]}</b><small>✨ سنة اليوم: ${esc(sunnahOfDay())}</small></div></button>` : "") + banners() +
+  return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + (true ? `<button class="az-card" onclick="go('azkar')"><span>📿</span><div><b>${({m: "أذكار الصباح", e: "أذكار المساء", s: "أذكار النوم"})[azDefault()]}</b><small>✨ سنة اليوم: ${esc(sunnahOfDay())}</small></div></button>` : "") + banners() +
     `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
     (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
     `<div class="sec-title">الأقسام</div><div class="grid">` +
