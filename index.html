@@ -180,7 +180,7 @@ body.sultan .btn{background:linear-gradient(135deg,#5AB0EA,#3A8AC8)}
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-09h";
+const BUILD = "2026-12-09i";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -340,7 +340,12 @@ function banners(){
 }
 function topBar(){
   return `<div class="top"><div class="brand"><div class="logo">🧠</div><div><h1>Brain Dump</h1><small>our backup brain</small></div></div>
-    <button class="iconbtn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button></div>`;
+    <div style="display:flex;gap:8px"><button class="iconbtn" onclick="hardRefresh()" aria-label="تحديث">🔄</button><button class="iconbtn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button></div></div>`;
+}
+async function hardRefresh(){
+  toast("🔄 جاري التحديث…");
+  try{ await sync(); }catch(e){}
+  location.replace(location.pathname + "?v=" + Date.now());
 }
 const openCount = k => isLog(k) ? ITEMS.filter(i => i.section === k).length : ITEMS.filter(i => i.section === k && !i.done).length;
 const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "ابتسمي، الابتسامة تعدي 😄", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
@@ -429,7 +434,7 @@ const sultanSays = () => {
 function sultanPage(){
   const a = ages() || {real: "—", corr: "—"};
   const today = ITEMS.filter(i => /^s_/.test(i.section) && dueToday(i)).sort(byNext);
-  return `<div class="page-head"><button class="back" onclick="history.back()">→ Brain Dump</button></div>
+  return `<div class="page-head" style="justify-content:space-between"><button class="back" onclick="history.back()">→ Brain Dump</button><button class="iconbtn" onclick="hardRefresh()" aria-label="تحديث">🔄</button></div>
     <div class="s-hero"><div class="s-ill">👶🏻</div><div class="cloud" style="left:84px;top:6px;font-size:34px">☁️</div>
       <h2>Our Sultani World</h2><div class="sub">عالم بيبي سلطان لماما رهف وخاله رنا 💙</div>
       <div class="ages"><div class="age"><small>🎂 عمره</small><b>${a.real}</b></div><div class="age"><small>🍼 عمره المصحح</small><b>${a.corr}</b></div></div></div>` +
