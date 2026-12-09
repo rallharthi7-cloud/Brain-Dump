@@ -215,7 +215,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-10e";
+const BUILD = "2026-12-10f";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"life", e:"🏠", n:"حياة", s:"حياة"}, {k:"work", e:"💼", n:"شغل", s:"شغل"},
@@ -424,13 +424,13 @@ function azCard(){
 }
 function homePage(){
   const wk = Date.now() + 7 * 864e5;
-  const soon = ITEMS.filter(i => !i.done && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
+  const soon = ITEMS.filter(i => !i.done && !/^s_/.test(i.section) && (dueToday(i) || (i.date && at(i.date, i.time || "09:00") <= wk))).sort(byNext);
   const hr = new Date().getHours(), greet = hr < 12 ? "صباح الخير" : "مساء الخير";
   return topBar() + `<div class="hello">${greet} يا <b>${esc(me())}</b> ${me() === "رهف" ? "💜" : "🩷"}</div>` + `<div class="quote">${esc(quoteOfDay())}</div>` + azCard() + banners() +
     `<div class="sec-title">⏰ مهم وقرب موعده ${soon.length ? `<span>${ar(soon.length)}</span>` : ""}</div>` +
     (soon.length ? soon.map(itemHTML).join("") : `<div class="soon-empty">✨ ما فيه شي قريب، مخكم مرتاح</div>`) +
     (() => { const ids = new Set(soon.map(i => i.id)), oi = k => { const i = ALLSEC.findIndex(s => s.k === k); return i < 0 ? 99 : i; };
-      const rest = ITEMS.filter(i => !i.done && !ids.has(i.id) && !isLog(i.section)).sort((a, b) => oi(a.section) - oi(b.section) || byNext(a, b));
+      const rest = ITEMS.filter(i => !i.done && !ids.has(i.id) && !isLog(i.section) && !/^s_/.test(i.section)).sort((a, b) => oi(a.section) - oi(b.section) || byNext(a, b));
       if(!rest.length) return "";
       const groups = []; rest.forEach(i => { const g = groups[groups.length - 1]; if(g && g.k === i.section) g.l.push(i); else groups.push({k: i.section, l: [i]}); });
       return `<div class="sec-title">📋 تذكيرات الأقسام <span>${ar(rest.length)}</span></div>` + groups.map(g => { const sc = secOf(g.k);
