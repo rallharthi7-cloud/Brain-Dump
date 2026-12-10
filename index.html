@@ -215,7 +215,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-10h";
+const BUILD = "2026-12-10i";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -584,7 +584,7 @@ function openEdit(id){
   const it = id ? ITEMS.find(x => x.id === id) : null;
   const inS = document.body.classList.contains("sultan");
   const defSec = it ? it.section : (VIEW.p === "sec" ? VIEW.k : inS ? "s_gen" : "life");
-  ED = it ? {...it} : {id: uid(), section: defSec, title: "", note: "", date: "", time: "", repeat: /^(talk|series)$/.test(defSec) ? "" : /events$/.test(defSec) ? "y1" : "d1", done: false};
+  ED = it ? {...it} : {id: uid(), section: defSec, title: "", note: "", date: "", time: "", repeat: /^(talk|series)$/.test(defSec) ? "" : /events$/.test(defSec) ? "y1" : "d1", pre: /events$/.test(defSec) ? "1440" : "", done: false};
   if(!it && ED.repeat === "y1"){ ED.date = ymd(new Date()); ED.time = "10:00"; }
   ED.when = ED.date ? "date" : "now";
   ED.photos = String(ED.photos || "").split(",").filter(Boolean); ED.uploading = 0;
@@ -602,6 +602,8 @@ function openEdit(id){
     <div class="lbl">⏰ متى يذكّرنا؟</div>
     <div class="pick"><button class="pk" id="w_now" onclick="edSet('when','now')">بدون يوم محدد</button><button class="pk" id="w_date" onclick="edSet('when','date')">بيوم ووقت</button></div>
     <div id="e_dt" class="row2" style="margin-top:10px"><input class="inp" type="date" id="e_date" value="${ED.date}" onchange="edDraw()"><input class="inp" type="time" id="e_time" value="${ED.time}" onchange="edDraw()"></div>
+    <div id="e_prew"><div class="lbl">🔔 يذكّرنا قبلها؟ <small style="font-weight:400;color:#8a8190">(اختاري وحدة أو أكثر)</small></div>
+    <div class="pick" id="e_pre">${PRE_OPTS.map(([m, l]) => `<button class="pk" data-m="${m}" onclick="edPre('${m}')">${l}</button>`).join("")}</div></div>
     <div class="lbl">🔁 يرجع يذكّرنا لين أحد يحط ✓؟</div>
     <div class="pick" id="e_rep"><button class="pk" data-r="no" onclick="edRepOn(false)">لا، مرة وحدة</button><button class="pk" data-r="yes" onclick="edRepOn(true)">🔁 إيه، يرجع يذكّرنا</button></div>
     <div id="e_cust" class="hide" style="margin-top:12px;display:flex;gap:8px;align-items:center"><b style="font-size:18px">كل</b>
@@ -620,6 +622,11 @@ function openEdit(id){
   edDraw();
   if(!it) setTimeout(() => $("e_title").focus(), 320);
 }
+const PRE_OPTS = [["10080", "قبل أسبوع"], ["2880", "قبل يومين"], ["1440", "قبل يوم"], ["am", "صباح يومها"], ["120", "قبل ساعتين"], ["60", "قبل ساعة"]];
+const PRE_ORD = PRE_OPTS.map(x => x[0]);
+const preArr = v => String(v || "").split(/[|,; ]+/).filter(x => x === "am" || Number(x) >= 5);
+function preText(arr){ const L = {"60":"قبلها بساعة", "120":"قبلها بساعتين", "180":"قبلها بـ٣ ساعات", "1440":"قبلها بيوم", "2880":"قبلها بيومين", "10080":"قبلها بأسبوع", "am":"الصبح ٩ بنفس اليوم"}; return arr.slice().sort((a, b) => PRE_ORD.indexOf(a) - PRE_ORD.indexOf(b)).map(m => L[m] || "قبلها").join("، و"); }
+function edPre(m){ edRead(); const a = preArr(ED.pre); const i = a.indexOf(m); if(i > -1) a.splice(i, 1); else a.push(m); ED.pre = a.sort((x, y) => PRE_ORD.indexOf(x) - PRE_ORD.indexOf(y)).join("|"); edDraw(); }
 function edRead(){
   ED.title = $("e_title").value; ED.note = $("e_note").value;
   if(ED.when === "date"){ ED.date = $("e_date").value; ED.time = $("e_time").value; }
@@ -655,6 +662,8 @@ function edDraw(){
   if($("e_date") && ED.when === "date"){ ED.date = $("e_date").value; ED.time = $("e_time").value; }
   $("w_now").classList.toggle("on", ED.when === "now"); $("w_date").classList.toggle("on", ED.when === "date");
   $("e_dt").classList.toggle("hide", ED.when !== "date");
+  $("e_prew").classList.toggle("hide", ED.when !== "date");
+  const pa = preArr(ED.pre); document.querySelectorAll("#e_pre .pk").forEach(b => b.classList.toggle("on", pa.includes(b.dataset.m)));
   document.querySelectorAll("#e_rep .pk").forEach(b => b.classList.toggle("on", b.dataset.r === (ED.repeat ? "yes" : "no")));
   $("e_cust").classList.toggle("hide", !ED.repeat);
   const dayRep = /^[dw]/.test(ED.repeat || "");
@@ -666,6 +675,7 @@ function edDraw(){
   if(isNew) parts.push(`يوصل ${other} تنبيه أول ما تضيفينه`);
   const tm = ED.when === "date" ? ED.time : ($("e_time2") ? $("e_time2").value : "") || "20:00";
   if(ED.when === "date" && ED.date) parts.push(`يذكّركم ${dayLabel(at(ED.date, ED.time || "09:00"))} ${ED.time ? "الساعة " + t12(ED.time) : "الساعة " + t12("09:00")}`);
+  if(ED.when === "date" && ED.date && pa.length) parts.push(`ويذكّركم ${preText(pa)}`);
   if(ED.repeat){
     const r = repLabel(ED.repeat);
     if(dayRep) parts.push(`${ED.when === "date" ? "وبعدها " : "وبعدين "}${r} الساعة ${t12(tm)}`); else parts.push(`${ED.when === "date" ? "وبعدها " : "وبعدين "}${r}`);
@@ -679,7 +689,7 @@ function saveEdit(){
   if(ED.when === "date" && !ED.date){ toast("اختاري اليوم"); return; }
   if(ED.uploading){ toast("لحظة، الصورة تترفع…"); return; }
   const isNew = !ITEMS.some(x => x.id === ED.id);
-  const item = {id: ED.id, section: ED.section, title, note: ED.note.trim(), date: ED.date, time: ED.time, repeat: ED.repeat || "", photos: ED.photos.join(",")};
+  const item = {id: ED.id, section: ED.section, title, note: ED.note.trim(), date: ED.date, time: ED.time, repeat: ED.repeat || "", pre: ED.when === "date" ? (ED.pre || "") : "", photos: ED.photos.join(",")};
   if(isNew){ item.by = me(); item.created = Date.now(); item.done = false; }
   upsertLocal(item);
   if(apiUrl()) queue({action:"upsert", item});

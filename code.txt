@@ -8,7 +8,7 @@
  */
 const TZ = 'Asia/Riyadh';
 const SULTAN = { birth: '2026-09-01', due: '2026-12-07' }; // ميلاد سلطان وموعد ولادته المفروض (للعمر المصحح)
-const COLS = ['id', 'section', 'title', 'note', 'date', 'time', 'repeat', 'done', 'doneBy', 'doneAt', 'by', 'created', 'updated', 'next', 'sent', 'photos'];
+const COLS = ['id', 'section', 'title', 'note', 'date', 'time', 'repeat', 'done', 'doneBy', 'doneAt', 'by', 'created', 'updated', 'next', 'sent', 'photos', 'pre', 'preSent'];
 const SECTION_NAMES = {
   life: '🏠 حياة', work: '💼 شغل', random: '🎲 عشوائيات', talk: '💬 سوالف إذا شفتك', series: '📺 مسلسلات نتابعها',
   asks: '🛍️ طلبات', toto: '👩‍👧 أشياء تخص توتو', baba: '👨‍👧 أشياء تخص بابا', events: '🎂 مناسبات وأعياد ميلاد', imp: '⭐ أشياء مهمة عامة',
@@ -26,6 +26,7 @@ function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName('reminders');
   if (!sh) { sh = ss.insertSheet('reminders'); sh.getRange(1, 1, 1, COLS.length).setValues([COLS]); sh.setFrozenRows(1); sh.getRange('E:F').setNumberFormat('@'); }
+  if (sh.getLastColumn() < COLS.length) sh.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   return sh;
 }
 function readAll_() {
@@ -35,12 +36,12 @@ function readAll_() {
     o.date = dt_(o.date); o.time = o.time instanceof Date ? Utilities.formatDate(o.time, TZ, 'HH:mm') : hm_(o.time);
     o.done = o.done === true || String(o.done) === 'true';
     ['created', 'updated', 'next', 'sent', 'doneAt'].forEach(function (k) { o[k] = Number(o[k]) || 0; });
-    ['id', 'section', 'title', 'note', 'repeat', 'doneBy', 'by', 'photos'].forEach(function (k) { o[k] = String(o[k] == null ? '' : o[k]); });
+    ['id', 'section', 'title', 'note', 'repeat', 'doneBy', 'by', 'photos', 'pre', 'preSent'].forEach(function (k) { o[k] = String(o[k] == null ? '' : o[k]); });
     return o;
   }).filter(function (o) { return o.id; });
 }
 function writeRow_(o) {
-  const sh = sheet_(), row = COLS.map(function (k) { const v = o[k]; return v == null ? '' : (k === 'date' || k === 'time') && v ? "'" + v : v; });
+  const sh = sheet_(), row = COLS.map(function (k) { const v = o[k]; return v == null ? '' : (k === 'date' || k === 'time' || k === 'pre') && v ? "'" + v : v; });
   if (o._row) sh.getRange(o._row, 1, 1, COLS.length).setValues([row]); else sh.appendRow(row);
 }
 function clean_(o) { const c = {}; COLS.forEach(function (k) { c[k] = o[k]; }); return c; }
@@ -101,6 +102,7 @@ function upsert_(req) {
   const o = cur ? Object.assign({}, cur) : { id: String(it.id), by: who, created: Number(it.created) || now, sent: 0 };
   ['section', 'title', 'note', 'repeat'].forEach(function (k) { if (it[k] !== undefined) o[k] = String(it[k]).slice(0, 2000); });
   if (it.photos !== undefined) o.photos = String(it.photos).split(',').filter(function (x) { return /^[\w-]{10,}$/.test(x); }).join(',');
+  if (it.pre !== undefined) o.pre = preList_(it.pre).join('|');
   if (it.date !== undefined) o.date = dt_(it.date);
   if (it.time !== undefined) o.time = hm_(it.time);
   if (it.done !== undefined) {
@@ -152,6 +154,29 @@ function img_(req) {
   const b = f.getBlob(); return { ok: true, data: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) };
 }
 
+/* تذكير قبل الموعد: pre = دقايق قبل، مفصولة بـ | (مثلًا 1440|60) */
+function preList_(v) { return String(v || '').split(/[|,; ]+/).map(function (x) { return x === 'am' ? x : Number(x); }).filter(function (n) { return n === 'am' || (n >= 5 && n <= 60 * 24 * 30); }); }
+function preLabel_(m) {
+  if (m === 'am') return 'اليوم';
+  const L = { 30: 'بعد نص ساعة', 60: 'بعد ساعة', 120: 'بعد ساعتين', 180: 'بعد ٣ ساعات', 1440: 'بكرة', 2880: 'بعد يومين', 10080: 'بعد أسبوع' };
+  return L[m] || (m % 1440 === 0 ? 'بعد ' + m / 1440 + ' أيام' : m % 60 === 0 ? 'بعد ' + m / 60 + ' ساعات' : 'بعد ' + m + ' دقيقة');
+}
+function preTick_(it, now) {
+  if (it.done || !it.date || !it.pre) return null;
+  const base = at_(it.date, it.time || '09:00'); if (now >= base) return null;
+  const sent = String(it.preSent || '').split('|'), out = [];
+  const morn = at_(it.date, '09:00');
+  preList_(it.pre).sort(function (a, b) { return (a === 'am' ? (base - morn) / 6e4 : a) - (b === 'am' ? (base - morn) / 6e4 : b); }).forEach(function (m) {
+    if (m === 'am' && morn >= base - 30 * 6e4) return; // الموعد الصبح بدري: يكفي التذكير العادي
+    const key = it.date + 'T' + (it.time || '') + '-' + m, t = m === 'am' ? morn : base - m * 6e4;
+    if (now + 60000 >= t && sent.indexOf(key) < 0) { out.push(m); sent.push(key); }
+  });
+  if (!out.length) return null;
+  it.preSent = sent.filter(function (k) { return k.indexOf(it.date + 'T') === 0; }).join('|');
+  const m = out[0], tm = it.time ? Utilities.formatDate(new Date(base), TZ, 'h:mm') + (Number(it.time.slice(0, 2)) < 12 ? ' ص' : ' م') : '';
+  return { to: 'all', title: '⏰ ' + preLabel_(m) + ': ' + it.title, body: (SECTION_NAMES[it.section] || '🧠') + (tm ? '\nالساعة ' + tm : '') + (it.note ? '\n' + it.note : '') };
+}
+
 /* يشتغل تلقائي كل ٥ دقايق (من setup) */
 function tick() {
   const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
@@ -164,6 +189,8 @@ function tick() {
     notes.push.apply(notes, waterTick_(now));
     notes.push.apply(notes, azkarTick_(now));
     readAll_().forEach(function (it) {
+      const pn = preTick_(it, now);
+      if (pn) { notes.push(pn); writeRow_(it); }
       if (it.done || !it.next || it.next > now + 60000) return;
       const name = SECTION_NAMES[it.section] || '🧠';
       const isS = /^s_/.test(it.section);
