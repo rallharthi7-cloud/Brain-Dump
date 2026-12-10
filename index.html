@@ -215,7 +215,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-10i";
+const BUILD = "2026-12-10j";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -322,10 +322,31 @@ async function sync(){
       OUTBOX.shift(); save();
     }
     const r = await fetch(apiUrl() + "?action=all&t=" + Date.now()); const j = await r.json();
-    if(j.ok){ SYNCERR = ""; if(j.waterOff) store.set("waterOff", j.waterOff); if(j.azkarOn) store.set("azkarOn", j.azkarOn); if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; if(ITEMS.some(i => i.repeat === "y1" && i.date && !i.done && at(i.date, "23:59") < Date.now() - 864e5)){ bumpYearly(); setTimeout(sync, 500); } }
+    if(j.ok){ SYNCERR = ""; if(j.waterOff) store.set("waterOff", j.waterOff); if(j.azkarOn) store.set("azkarOn", j.azkarOn); if(j.sultan){ SULTAN = j.sultan; store.set("sultan", SULTAN); } ITEMS = j.items; lastPull = Date.now(); store.set("lastPull", lastPull); save(); syncState = "ok"; if(ITEMS.some(i => i.repeat === "y1" && i.date && !i.done && at(i.date, "23:59") < Date.now() - 864e5)){ bumpYearly(); setTimeout(sync, 500); } seedFinals(); }
     else { syncState = "err"; SYNCERR = "all: " + (j.error || "?"); }
   }catch(e){ syncState = navigator.onLine ? "err" : "off"; SYNCERR = (OUTBOX.length ? "save: " : "read: ") + String(e.message || e).slice(0, 80); }
   busy = false; if(!$("sheet").classList.contains("on")) render(); else renderSyncOnly();
+}
+/* فاينلات رنا (طلبتها ٢٠٢٦-١٢-١٠): تنضاف مرة وحدة بأرقام ثابتة عشان ما تتكرر */
+const FINALS = [
+  ["fin_333", "🟡فاينل التسويق الرقمي 333", "2026-12-14", "15:00", "الإثنين 14 ديسمبر، 3:00 – 5:00 م"],
+  ["fin_101", "🔴فاينل علم النفس 101", "2026-12-16", "20:00", "الأربعاء 16 ديسمبر، 8:00 – 10:00 م"],
+  ["fin_305", "🔵فاينل كتابة النصوص 305", "2026-12-17", "15:00", "الخميس 17 ديسمبر، 3:00 – 5:00 م"],
+  ["fin_306", "🟠فاينل الإبداع الإعلامي 306", "2026-12-24", "17:30", "الخميس 24 ديسمبر، 5:30 – 7:30 م"],
+  ["fin_102", "🟢فاينل إسلام 102", "2026-12-26", "15:00", "السبت 26 ديسمبر، 3:00 – 4:30 م"],
+  ["fin_304", "🟣فاينل الإنتاج التلفزيوني 304", "2026-12-28", "17:30", "الإثنين 28 ديسمبر، 5:30 – 7:30 م"]];
+let FIN_PRE_DONE = false;
+function seedFinals(){
+  if(me() !== "رنا" || Date.now() > at("2026-12-29", "00:00")) return;
+  const done = store.get("finSeed", {}), srvPre = ITEMS.some(i => i.pre !== undefined); let n = 0;
+  FINALS.forEach(([id, title, date, time, note]) => {
+    const cur = ITEMS.find(i => i.id === id);
+    if(!cur && !done[id]){ const item = {id, section: "imp", title, note, date, time, repeat: "", pre: "1440|am|120", by: "رنا", created: Date.now(), done: false, photos: ""};
+      upsertLocal(item); OUTBOX.push({action: "upsert", item, quiet: true}); done[id] = 1; n++; }
+    else if(cur && srvPre && !cur.pre && !FIN_PRE_DONE && !done[id + "_pre"]){ OUTBOX.push({action: "upsert", item: {id, pre: "1440|am|120"}, quiet: true}); done[id + "_pre"] = 1; n++; }
+  });
+  FIN_PRE_DONE = true;
+  if(n){ store.set("finSeed", done); save(); setTimeout(sync, 300); }
 }
 function bumpYearly(){
   const cut = Date.now() - 864e5;
