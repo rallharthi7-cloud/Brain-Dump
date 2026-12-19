@@ -52,6 +52,16 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .gtab{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(74,159,219,.12)}
 .gr{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px;padding:12px;border-bottom:1px solid #EEF4FA;font-size:14px;align-items:center;cursor:pointer}
 .gr span{display:flex;flex-direction:column}.gr small{font-size:11px;color:#4A9FDB}.gr.gh{background:#EAF4FC;font-weight:700;color:#2F6FA8;cursor:default}
+.trk{background:#fff;border-radius:22px;padding:14px;margin:0 0 16px;box-shadow:0 4px 14px rgba(74,159,219,.15)}
+.trk .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trk .tb{border:0;border-radius:18px;padding:16px 8px;font-family:inherit;font-size:18px;font-weight:700;color:#2F4E75;background:#DDEFFC}
+.trk .tb.sl{background:#E8E4FA;color:#4B3F86}.trk .tb.wk{background:#FFF1CC;color:#7A5A12}
+.trk .last{font-size:14px;color:#4F6F90;margin-top:12px;line-height:1.9}.trk .last b{color:#2F4E75}
+.trk .all{display:block;width:100%;margin-top:10px;border:0;background:#F2F8FD;border-radius:14px;padding:10px;font-family:inherit;font-size:15px;font-weight:700;color:#2F6FA8}
+.tday{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px;font-weight:700;color:#2F6FA8;font-size:16px}.tday small{color:#7FA9CC;font-size:13px;font-weight:600}
+.trow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 2px 10px rgba(74,159,219,.10);cursor:pointer}
+.trow .ic{font-size:24px;flex:none}.trow .tx{flex:1}.trow .tx b{display:block;font-size:16px;color:#2F4E75}.trow .tx small{color:#7A8EA3;font-size:13px}
+.trow .tm{font-weight:700;color:#2F4E75;font-size:15px;white-space:nowrap}
 .snz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px;margin-bottom:8px}
 .snz .sb{width:46px;height:46px;border-radius:14px;border:0;background:var(--accentL,#F1E8F6);color:var(--accent);font-size:24px;font-weight:700}
 .snz .sv{flex:1;text-align:center;font-weight:700;font-size:17px}.snz .sv small{display:block;font-size:12px;color:var(--muted);font-weight:500}
@@ -216,7 +226,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-11b";
+const BUILD = "2026-12-19a";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -232,13 +242,14 @@ const SECTIONS = [
 ];
 const SSECTIONS = [
   {k:"s_gen", e:"💙", n:"تذكيرات عامة", s:"عامة"},
+  {k:"s_track", e:"⏱️", n:"رضعاته ونومه", s:"رضعاته"},
   {k:"s_doc", e:"💉", n:"تطعيمات ومواعيد دكتور", s:"الدكتور"}, {k:"s_med", e:"💊", n:"أدوية وفيتامينات", s:"أدوية"},
   {k:"s_food", e:"🍼", n:"أكل ورضعات", s:"أكله"}, {k:"s_stuff", e:"🛒", n:"أغراضه", s:"أغراضه"},
   {k:"s_events", e:"🎉", n:"مناسباته", s:"مناسباته"}, {k:"s_fun", e:"⭐", n:"أشياء نسويها معه", s:"نسويها"},
   {k:"s_mem", e:"📸", n:"ذكرياته", s:"ذكرياته"}, {k:"s_growth", e:"📏", n:"وزنه وطوله", s:"طوله"}
 ];
 const ALLSEC = SECTIONS.concat(SSECTIONS);
-const isLog = k => /^s_(mem|growth)$/.test(k || "");
+const isLog = k => /^s_(mem|growth|track|feed|sleep)$/.test(k || "");
 const secOf = k => ALLSEC.find(s => s.k === k) || {k, e:"🧠", n:"عام"};
 const REPEATS = [["","لا، مرة وحدة"],["h1","كل ساعة"],["h2","كل ساعتين"],["h3","كل ٣ ساعات"],["h4","كل ٤ ساعات"],["h6","كل ٦ ساعات"],["d1","كل يوم"],["d2","كل يومين"],["w1","كل أسبوع"],["y1","كل سنة"]];
 const STEP = {h1:36e5,h2:72e5,h3:108e5,h4:144e5,h6:216e5,d1:864e5,d2:1728e5,w1:6048e5};
@@ -440,7 +451,7 @@ async function hardRefresh(){
   try{ await sync(); }catch(e){}
   location.replace(location.pathname + "?v=" + Date.now());
 }
-const openCount = k => isLog(k) ? ITEMS.filter(i => i.section === k).length : ITEMS.filter(i => i.section === k && !i.done).length;
+const openCount = k => k === "s_track" ? trkToday().feeds : isLog(k) ? ITEMS.filter(i => i.section === k).length : ITEMS.filter(i => i.section === k && !i.done).length;
 const QUOTES = ["خطوة صغيرة اليوم أحسن من خطة كبيرة بكرة ✨", "مو لازم تخلصين كل شي اليوم، المهم ما توقفين 💜", "اللي كاتبينه هنا، خلاص طلع من راسكم وارتحتوا 🧠", "أنتِ أقوى من أي يوم متعب ✨", "كل شي بوقته حلو، لا تستعجلين 🌸", "يومك بيمشي أحلى من ما تتوقعين 💜", "اشربي موية، وخذي نفس، وكملي ✨", "الإنجاز مو بالكثرة، بالاستمرار 🌷", "ترى ما فيه أحد كامل، وهذا الحلو 💜", "صح واحدة اليوم = إنجاز، احتفلي فيها ✓", "اللهم يسّر لنا كل أمر عسير 💜", "خففي على نفسك، تسوين أكثر من اللي تتخيلينه 🌸", "الأشياء الحلوة تجي لما نصبر ✨", "ابتسمي، اليوم فيه شي يستاهل 💜", "خلّي مخك يرتاح، إحنا كاتبين كل شي هنا 🧠", "إذا تعبتي ارتاحي، بس لا تستسلمين 🌷", "كل يوم فرصة جديدة نبدأ من أول ✨", "الأخوات اللي يساعدون بعض ما يطيحون أبد 💜", "شوي شوي، والجبل يتسلّق 🏔️", "أنتِ تستاهلين يوم هادي وحلو 🌸", "ركّزي على اللي بيدك، والباقي على الله 💜", "لا تقارنين نفسك بأحد، طريقك حقك ✨", "اليوم مثالي عشان تخلصين شي أجّلتيه 😌", "فرحة صغيرة كل يوم تكفي 🌷", "أهم شي إنكم مع بعض 💜", "الدنيا تهون لما نضحك عليها شوي 😄", "قولي الحمدلله، وشوفي كيف يحلو اليوم ✨", "خلصي وحدة وحدة، مو كلها مرة وحدة 🧩", "أنتِ سبب ابتسامة أحد اليوم 💜", "النوم الزين نص الإنجاز، لا تنسينه 😴", "ما فيه شي يستاهل تحاتينه زيادة 🌸", "بسم الله، وابدئي ✨", "كل تعب وراه راحة إن شاء الله 💜", "ابتسمي، الابتسامة تعدي 😄", "افتخري بنفسك، وصلتي لين هنا ✨", "اليوم خليه خفيف ولطيف 🌷", "ترتيب صغير = راحة كبيرة 🧠", "اللي ينكتب ما ينتسى، وإحنا كتبناه 💜", "اسمحي لنفسك تفرحين بالأشياء البسيطة 🌸", "توكلي على الله وكملي ✨"];
 const quoteOfDay = () => { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + d.getFullYear() * 7; return QUOTES[freshPick("q", QUOTES.length)]; };
 function azCard(){
@@ -469,6 +480,7 @@ function homePage(){
 }
 function byNext(a, b){ return (nextOf(a) || 9e15) - (nextOf(b) || 9e15) || (a.created || 0) - (b.created || 0); }
 function secPage(k){
+  if(k === "s_track") return trackPage();
   if(isLog(k)) return logPage(k);
   const s = secOf(k), isS = /^s_/.test(k);
   const open = ITEMS.filter(i => i.section === k && !i.done).sort(byNext);
@@ -584,7 +596,7 @@ function sultanPage(){
       <span class="st" style="left:130px;top:52px;font-size:12px">✦</span><span class="st" style="left:20px;top:96px;font-size:10px;animation-delay:.8s">✦</span><span class="st" style="left:160px;top:16px;font-size:9px;animation-delay:1.4s">★</span><span class="st" style="right:24px;top:62px;font-size:9px;animation-delay:2s">✦</span>
       <h2>Our Sultani World</h2><div class="sub">عالم بيبي سلطان لماما رهف وخالة نانا 💙</div>
       <div class="ages"><div class="age"><small>🎂 عمره</small><b>${a.real}</b></div><div class="age"><small>🍼 عمره المصحح</small><b>${a.corr}</b></div></div></div>` +
-    `<div class="s-says"><div class="av">👶🏻<span style="font-size:18px;margin-right:-6px">🦀</span></div><div class="bub"><small>سلطان يقول:</small>${esc(sultanSays())}</div></div>` + onThisDay() +
+    `<div class="s-says"><div class="av">👶🏻<span style="font-size:18px;margin-right:-6px">🦀</span></div><div class="bub"><small>سلطان يقول:</small>${esc(sultanSays())}</div></div>` + trackCard(true) + onThisDay() +
     (today.length ? `<div class="sec-title">⏰ اليوم لسلطان <span>${ar(today.length)}</span></div>` + today.map(itemHTML).join("") : "") +
     `<div class="sec-title">عالمه</div><div class="grid">` +
     SSECTIONS.map(s => { const c = openCount(s.k); return `<button class="tile" onclick="go('sec',{k:'${s.k}'})"><div class="em">${s.e}</div><b>${s.n}</b><div class="cnt ${c ? "" : "zero"}">${ar(c)}</div></button>`; }).join("") +
@@ -614,6 +626,7 @@ function openEdit(id){
   if(!it && ED.repeat === "y1"){ ED.date = ymd(new Date()); ED.time = "10:00"; }
   ED.when = ED.date ? "date" : "now";
   ED.photos = String(ED.photos || "").split(",").filter(Boolean); ED.uploading = 0;
+  if(/^s_(track|feed|sleep)$/.test(ED.section)) return openTrack(it);
   if(isLog(ED.section)) return openLog(it);
   const list = (inS || /^s_/.test(ED.section)) ? SSECTIONS : SECTIONS;
   openSheet(it ? "تعديل التذكير" : (inS ? "💙 تذكير لسلطان" : "🧠 تذكير جديد"), `
@@ -835,6 +848,110 @@ function saveLog(){
   upsertLocal(item); if(apiUrl()) queue({action:"upsert", item, quiet: true});
   closeSheet(); toast(isNew ? (mem ? "📸 انحفظت الذكرى 💙" : "📏 انحفظ ✓") : "انحفظ ✓");
 }
+
+/* ---------- رضعاته ونومه (سجل بالوقت) ---------- */
+const trkTs = it => new Date(it.date + "T" + (it.time || "00:00")).getTime();
+const hmNow = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const trkAll = k => ITEMS.filter(i => i.section === k && i.date).sort((a, b) => trkTs(b) - trkTs(a));
+const sleepEnd = it => { const e = parseG(it.note).e; return e ? new Date(e).getTime() : 0; };
+const openSleep = () => trkAll("s_sleep").find(i => !sleepEnd(i));
+function durTxt(ms){
+  const m = Math.max(0, Math.round(ms / 6e4)), h = Math.floor(m / 60), r = m % 60;
+  if(!h) return ar(r) + " د"; return ar(h) + " س" + (r ? " و" + ar(r) + " د" : "");
+}
+const agoTxt = ts => Date.now() - ts < 6e4 ? "الحين" : "قبل " + durTxt(Date.now() - ts);
+function trkToday(){
+  const t = ymd(new Date()), start = new Date(t + "T00:00").getTime(), now = Date.now();
+  const feeds = ITEMS.filter(i => i.section === "s_feed" && i.date === t).length;
+  let sl = 0; ITEMS.filter(i => i.section === "s_sleep" && i.date).forEach(i => { const a = trkTs(i), b = sleepEnd(i) || now; sl += Math.max(0, Math.min(b, now) - Math.max(a, start)); });
+  return {feeds, sleep: sl};
+}
+function trackCard(link){
+  const lf = trkAll("s_feed")[0], os = openSleep(), ls = trkAll("s_sleep").find(i => sleepEnd(i)), td = trkToday();
+  const L = [];
+  L.push(lf ? `🍼 آخر رضعة: <b>${t12(lf.time)}</b>${lf.date !== ymd(new Date()) ? " (" + fmtDate(lf.date) + ")" : ""} · ${agoTxt(trkTs(lf))}` : "🍼 ما سجلنا رضعات للحين");
+  if(os) L.push(`😴 نايم من <b>${t12(os.time)}</b> · صار له ${durTxt(Date.now() - trkTs(os))}`);
+  else if(ls) L.push(`💤 آخر نومة: <b>${t12(ls.time)} ← ${t12(hmNow(new Date(sleepEnd(ls))))}</b> (${durTxt(sleepEnd(ls) - trkTs(ls))})`);
+  if(td.feeds || td.sleep) L.push(`📅 اليوم: ${ar(td.feeds)} ${td.feeds === 1 ? "رضعة" : "رضعات"}${td.sleep ? " · نام " + durTxt(td.sleep) : ""}`);
+  return `<div class="trk"><div class="bt"><button class="tb" onclick="trkNow('feed')">🍼 رضع الحين</button>${os ? `<button class="tb wk" onclick="trkNow('wake')">☀️ صحى الحين</button>` : `<button class="tb sl" onclick="trkNow('sleep')">💤 نام الحين</button>`}</div>
+    <div class="last">${L.join("<br>")}</div>${link ? `<button class="all" onclick="go('sec',{k:'s_track'})">📋 سجل الرضعات والنوم كامل ←</button>` : ""}</div>`;
+}
+function trkNow(kind){
+  const d = new Date(), date = ymd(d), time = hmNow(d);
+  let item;
+  if(kind === "wake"){
+    const os = openSleep(); if(!os) return;
+    const g = parseG(os.note); g.e = date + "T" + time;
+    item = {...os, note: trkNote(g)};
+    toast("☀️ صحى · نام " + durTxt(d - trkTs(os)) + " 💙");
+  } else {
+    item = {id: uid(), section: kind === "feed" ? "s_feed" : "s_sleep", title: kind === "feed" ? "🍼 رضعة" : "💤 نوم", note: "", date, time, repeat: "", photos: "", done: true, by: me(), created: Date.now()};
+    toast(kind === "feed" ? "🍼 انحفظت رضعة الساعة " + t12(time) + " ✓" : "💤 انحفظ: نام الساعة " + t12(time) + " ✓");
+  }
+  upsertLocal(item); if(apiUrl()) queue({action:"upsert", item, quiet: true});
+  render();
+}
+const trkNote = g => ["e", "a", "n"].filter(k => g[k]).map(k => k + "=" + g[k]).join(";");
+let TRKDAYS = 14;
+function trackPage(){
+  const all = ITEMS.filter(i => /^s_(feed|sleep)$/.test(i.section) && i.date).sort((a, b) => trkTs(b) - trkTs(a));
+  const feeds = all.filter(i => i.section === "s_feed");
+  const days = [...new Set(all.map(i => i.date))];
+  const t = ymd(new Date()), y = ymd(new Date(Date.now() - 864e5));
+  const body = days.slice(0, TRKDAYS).map(d => {
+    const L = all.filter(i => i.date === d), f = L.filter(i => i.section === "s_feed").length;
+    let sl = 0; L.filter(i => i.section === "s_sleep").forEach(i => sl += (sleepEnd(i) || Date.now()) - trkTs(i));
+    return `<div class="tday"><span>${d === t ? "اليوم" : d === y ? "أمس" : ""}${d === t || d === y ? " · " : ""}${fmtDate(d)}</span><small>🍼 ${ar(f)}${sl ? " · 💤 " + durTxt(sl) : ""}</small></div>` + L.map(it => {
+      const g = parseG(it.note);
+      if(it.section === "s_feed"){
+        const prev = feeds[feeds.indexOf(it) + 1];
+        const sub = [g.a && ar(g.a) + " مل", prev && "بعد " + durTxt(trkTs(it) - trkTs(prev)) + " من اللي قبلها", g.n && esc(g.n)].filter(Boolean).join(" · ");
+        return `<div class="trow" onclick="openEdit('${it.id}')"><span class="ic">🍼</span><span class="tx"><b>رضعة</b>${sub ? `<small>${sub}</small>` : ""}</span><span class="tm">${t12(it.time)}</span></div>`;
+      }
+      const e = sleepEnd(it), sub = [e ? "نام " + durTxt(e - trkTs(it)) : "لسا نايم 😴", g.n && esc(g.n)].filter(Boolean).join(" · ");
+      return `<div class="trow" onclick="openEdit('${it.id}')"><span class="ic">💤</span><span class="tx"><b>نوم</b><small>${sub}</small></span><span class="tm">${t12(it.time)}${e ? " ← " + t12(hmNow(new Date(e))) : ""}</span></div>`;
+    }).join("");
+  }).join("");
+  return `<div class="page-head"><button class="back" onclick="history.back()">→ رجوع</button><h2>⏱️ رضعاته ونومه</h2></div>` + trackCard(false) +
+    (all.length ? body + (days.length > TRKDAYS ? `<button class="btn soft" onclick="TRKDAYS+=14;render()">أيام أقدم ⌄</button>` : "") + `<div class="hint" style="text-align:center;margin-top:10px">نسيتوا تسجلونها وقتها؟ اضغطي ＋ وحطي الوقت · اضغطي على أي وحدة تعدلينها</div>`
+      : `<div class="empty"><span class="big">🍼</span>كل ما رضع أو نام اضغطي الزر فوق<br>وينحفظ بالوقت. ولو نسيتوا اضغطي ＋ وحطي الوقت</div>`) + syncLine();
+}
+function openTrack(it){
+  if(!it){ ED.section = ED.section === "s_track" ? "s_feed" : ED.section; const d = new Date(); ED.date = ymd(d); ED.time = hmNow(d); ED.title = ""; }
+  const g = parseG(ED.note), e = g.e ? g.e.split("T") : ["", ""];
+  ED.endDate = e[0];
+  openSheet(it ? (ED.section === "s_feed" ? "🍼 تعديل الرضعة" : "💤 تعديل النومة") : "⏱️ تسجيل بوقت ثاني", `
+    ${it ? "" : `<div class="lbl">وش نسجل؟</div><div class="pick"><button class="pk ${ED.section === "s_feed" ? "on" : ""}" onclick="trkKind('s_feed')">🍼 رضعة</button><button class="pk ${ED.section === "s_sleep" ? "on" : ""}" onclick="trkKind('s_sleep')">💤 نوم</button></div>`}
+    <div class="lbl" id="t_l1">${ED.section === "s_feed" ? "🕒 الساعة كم رضع؟" : "🕒 الساعة كم نام؟"}</div>
+    <div class="row2"><input class="inp" type="time" id="t_time" value="${ED.time}"><input class="inp" type="date" id="t_date" value="${ED.date}"></div>
+    <div id="t_sl" class="${ED.section === "s_sleep" ? "" : "hide"}"><div class="lbl">☀️ الساعة كم صحى؟ <small style="font-weight:400;color:#8a8190">(اتركيها فاضية إذا لسا نايم)</small></div>
+      <input class="inp" type="time" id="t_end" value="${esc(e[1] || "")}"></div>
+    <div id="t_fd" class="${ED.section === "s_feed" ? "" : "hide"}"><div class="lbl">🍼 كم مل؟ <small style="font-weight:400;color:#8a8190">(اختياري)</small></div>
+      <input class="inp" type="number" inputmode="numeric" id="t_a" placeholder="مثلًا ٩٠" value="${esc(g.a || "")}"></div>
+    <div class="lbl">📝 ملاحظة (اختياري)</div><input class="inp" id="t_n" placeholder="${ED.section === "s_feed" ? "مثلًا: رضاعة طبيعية، كان جوعان" : "مثلًا: نام بالسرير"}" value="${esc(g.n || "")}">
+    <button class="btn" onclick="saveTrack()">احفظي ✓</button>
+    ${it ? `<button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي</button><div class="hint">✍️ ${esc(it.by || "")}</div>` : ""}`);
+}
+function trkKind(k){
+  ED.section = k; document.querySelectorAll("#sheet .pk").forEach((b, i) => b.classList.toggle("on", (i === 0) === (k === "s_feed")));
+  $("t_sl").classList.toggle("hide", k !== "s_sleep"); $("t_fd").classList.toggle("hide", k !== "s_feed");
+  $("t_l1").textContent = k === "s_feed" ? "🕒 الساعة كم رضع؟" : "🕒 الساعة كم نام؟";
+  $("t_n").placeholder = k === "s_feed" ? "مثلًا: رضاعة طبيعية، كان جوعان" : "مثلًا: نام بالسرير";
+}
+function saveTrack(){
+  const date = $("t_date").value || ymd(new Date()), time = $("t_time").value;
+  if(!time){ toast("حطي الوقت"); return; }
+  const g = {n: $("t_n").value.replace(/[;=]/g, " ").trim()};
+  if(ED.section === "s_feed"){ const a = $("t_a").value.trim(); if(a) g.a = a; }
+  else { const end = $("t_end").value; if(end){ let ed = date; if(end <= time){ const x = new Date(date + "T00:00"); x.setDate(x.getDate() + 1); ed = ymd(x); } g.e = ed + "T" + end; } }
+  if(new Date(date + "T" + time).getTime() > Date.now() + 6e4){ toast("الوقت لسا ما جا 🙂"); return; }
+  const isNew = !ITEMS.some(x => x.id === ED.id);
+  const item = {id: ED.id, section: ED.section, title: ED.section === "s_feed" ? "🍼 رضعة" : "💤 نوم", note: trkNote(g), date, time, repeat: "", photos: "", done: true};
+  if(isNew){ item.by = me(); item.created = Date.now(); }
+  upsertLocal(item); if(apiUrl()) queue({action:"upsert", item, quiet: true});
+  closeSheet(); toast("انحفظ ✓");
+}
+setInterval(() => { if(!document.hidden && !$("sheet").classList.contains("on") && (VIEW.p === "sultan" || (VIEW.p === "sec" && VIEW.k === "s_track"))) render(); }, 60000);
 
 /* ---------- الصور ---------- */
 const IMG = {};
