@@ -511,7 +511,7 @@ function nextYear(date){ const [y, m, d] = date.split("-").map(Number); return (
 function toggleDone(id){
   const it = ITEMS.find(x => x.id === id); if(!it) return;
   const d = !it.done;
-  if(d && /^auto_med_/.test(id)){ medGive(id.split("_")[2]); return; } // ✓ = عطيناه
+  if(d && /^auto_med_/.test(id)){ medGive(id.split("_")[2]); return; } // ✓ = خذاها
   if(d && (id === "auto_feed" || id === "auto_diaper")){ trkNow(id === "auto_feed" ? "feed" : "diaper"); return; } // ✓ = سجلناها الحين
   if(d && it.repeat === "y1" && it.date){ // كل سنة: ما يخلص، ينتقل للسنة الجاية
     let nd = it.date; while(at(nd, it.time || "09:00") < Date.now()) nd = nextYear(nd);
@@ -979,7 +979,7 @@ function openTrack(it){
     <button class="btn" onclick="saveTrack()">احفظي ✓</button>
     ${it ? `<button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي</button><div class="hint">✍️ ${esc(it.by || "")}</div>` : ""}`);
 }
-const TRKQ = {s_dose: "🕒 الساعة كم عطيناه؟", s_feed: "🕒 الساعة كم رضع؟", s_sleep: "🕒 الساعة كم نام؟", s_diaper: "🕒 الساعة كم غيرتوها؟"};
+const TRKQ = {s_dose: "🕒 الساعة كم خذاها؟", s_feed: "🕒 الساعة كم رضع؟", s_sleep: "🕒 الساعة كم نام؟", s_diaper: "🕒 الساعة كم غيرتوها؟"};
 const TRKP = {s_dose: "", s_feed: "مثلًا: رضاعة طبيعية، كان جوعان", s_sleep: "مثلًا: نام بالسرير", s_diaper: "مثلًا: حطينا كريم"};
 function trkKind(k){
   ED.section = k; document.querySelectorAll("#t_k .pk").forEach(b => b.classList.toggle("on", b.dataset.k === k));
@@ -1017,7 +1017,7 @@ function medCard(){
     const g = medToday(m.k), n = m.times.length, done = g.length >= n;
     return `<div class="med"><span class="mi">${m.e}</span><span class="mx"><b>${m.n}</b><small>${m.d}${g.length ? " · آخر وحدة " + t12(g[g.length - 1].time) : ""}</small>
       ${n > 1 ? `<span class="dots">${m.times.map((t, i) => `<i class="${i < g.length ? "on" : ""}"></i>`).join("")}</span>` : ""}</span>
-      <button class="gv ${done ? "ok" : ""}" onclick="medGive('${m.k}')">${done ? "✓ خلص اليوم" : "عطيناه ✓"}</button></div>`;
+      <button class="gv ${done ? "ok" : ""}" onclick="medGive('${m.k}')">${done ? "✓ خذاها اليوم" : "خذاها ✓"}</button></div>`;
   }).join("") + `</div>`;
 }
 function medGive(k){
@@ -1031,14 +1031,14 @@ function medGive(k){
 }
 let MED_ASK = "";
 function confirm2(k){ if(MED_ASK === k) return true; MED_ASK = k; toast("خلص اليوم. إذا أعطيتوه مرة زيادة اضغطي مرة ثانية"); return false; }
-/* لكل جرعة تذكير يومي ثابت؛ إذا عطيناه اليوم ينتقل تذكيرها لبكرة */
+/* لكل جرعة تذكير بوقتها ويرجع يذكّر كل نص ساعة لين ياخذها؛ إذا خذاها ينتقل تذكيرها لبكرة */
 function medRemind(k){
   const m = MEDS.find(x => x.k === k); if(!m) return;
   const c = medToday(k).length, t = ymd(new Date()), tm = new Date(); tm.setDate(tm.getDate() + 1); const tom = ymd(tm);
   m.times.forEach((time, i) => {
     const id = "auto_med_" + k + "_" + i, cur = ITEMS.find(x => x.id === id), date = i < c ? tom : t;
-    if(cur && cur.date === date && !cur.done) return;
-    const item = cur ? {id, date, done: false} : {id, section: "s_med", title: m.e + " " + m.n + (m.times.length > 1 ? " (" + ["الأولى","الثانية","الثالثة"][i] + ")" : "") + " · " + m.d.split(" · ")[0], note: "", date, time, repeat: "d1", pre: "", photos: "", done: false, by: me(), created: Date.now()};
+    if(cur && cur.date === date && !cur.done && cur.repeat === "c30") return;
+    const item = cur ? {id, date, done: false, repeat: "c30"} : {id, section: "s_med", title: m.e + " " + m.n + (m.times.length > 1 ? " (" + ["الأولى","الثانية","الثالثة"][i] + ")" : "") + " · " + m.d.split(" · ")[0], note: "", date, time, repeat: "c30", pre: "", photos: "", done: false, by: me(), created: Date.now()};
     upsertLocal(item); if(apiUrl()) queue({action:"upsert", item, quiet: true});
   });
 }
