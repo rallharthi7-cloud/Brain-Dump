@@ -511,7 +511,7 @@ function nextYear(date){ const [y, m, d] = date.split("-").map(Number); return (
 function toggleDone(id){
   const it = ITEMS.find(x => x.id === id); if(!it) return;
   const d = !it.done;
-  if(d && /^auto_med_/.test(id)){ medGive(id.split("_")[2]); return; } // ✓ = خذاها
+  if(d && /^auto_med_/.test(id)){ medGive(id.split("_")[2]); return; } // ✓ = خذاه
   if(d && (id === "auto_feed" || id === "auto_diaper")){ trkNow(id === "auto_feed" ? "feed" : "diaper"); return; } // ✓ = سجلناها الحين
   if(d && it.repeat === "y1" && it.date){ // كل سنة: ما يخلص، ينتقل للسنة الجاية
     let nd = it.date; while(at(nd, it.time || "09:00") < Date.now()) nd = nextYear(nd);
@@ -979,7 +979,7 @@ function openTrack(it){
     <button class="btn" onclick="saveTrack()">احفظي ✓</button>
     ${it ? `<button class="btn danger sm" id="e_del" onclick="delItem('${it.id}')">🗑 احذفي</button><div class="hint">✍️ ${esc(it.by || "")}</div>` : ""}`);
 }
-const TRKQ = {s_dose: "🕒 الساعة كم خذاها؟", s_feed: "🕒 الساعة كم رضع؟", s_sleep: "🕒 الساعة كم نام؟", s_diaper: "🕒 الساعة كم غيرتوها؟"};
+const TRKQ = {s_dose: "🕒 الساعة كم خذاه؟", s_feed: "🕒 الساعة كم رضع؟", s_sleep: "🕒 الساعة كم نام؟", s_diaper: "🕒 الساعة كم غيرتوها؟"};
 const TRKP = {s_dose: "", s_feed: "مثلًا: رضاعة طبيعية، كان جوعان", s_sleep: "مثلًا: نام بالسرير", s_diaper: "مثلًا: حطينا كريم"};
 function trkKind(k){
   ED.section = k; document.querySelectorAll("#t_k .pk").forEach(b => b.classList.toggle("on", b.dataset.k === k));
@@ -1017,7 +1017,7 @@ function medCard(){
     const g = medToday(m.k), n = m.times.length, done = g.length >= n;
     return `<div class="med"><span class="mi">${m.e}</span><span class="mx"><b>${m.n}</b><small>${m.d}${g.length ? " · آخر وحدة " + t12(g[g.length - 1].time) : ""}</small>
       ${n > 1 ? `<span class="dots">${m.times.map((t, i) => `<i class="${i < g.length ? "on" : ""}"></i>`).join("")}</span>` : ""}</span>
-      <button class="gv ${done ? "ok" : ""}" onclick="medGive('${m.k}')">${done ? "✓ خذاها اليوم" : "خذاها ✓"}</button></div>`;
+      <button class="gv ${done ? "ok" : ""}" onclick="medGive('${m.k}')">${done ? "✓ خذاه اليوم" : "مهم ياخذه"}</button></div>`;
   }).join("") + `</div>`;
 }
 function medGive(k){
