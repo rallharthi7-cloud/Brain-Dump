@@ -51,7 +51,8 @@ function clean_(o) { const c = {}; COLS.forEach(function (k) { c[k] = o[k]; }); 
 const WAKE_H = 9;
 function quiet_(ms) { return Number(Utilities.formatDate(new Date(ms), TZ, 'H')) < WAKE_H; }
 function wake_(ms) { return at_(ymd_(ms), (WAKE_H < 10 ? '0' : '') + WAKE_H + ':00'); }
-function computeNext_(it, after) { const r = rawNext_(it, after); return r && quiet_(r) ? wake_(r) : r; }
+const NIGHT_IDS = { auto_feed: 1, auto_diaper: 1 }; // تذكير الرضعة والحفاظة يرن حتى بالليل (رنا ٢٠-١٢)
+function computeNext_(it, after) { const r = rawNext_(it, after); return r && quiet_(r) && !NIGHT_IDS[it.id] ? wake_(r) : r; }
 function rawNext_(it, after) {
   if (it.done) return 0;
   const step = STEP[it.repeat] || (/^c\d+$/.test(String(it.repeat || '')) ? Math.max(5, Number(String(it.repeat).slice(1))) * 6e4 : 0), isDay = /^[dw]/.test(it.repeat);
@@ -178,11 +179,20 @@ function preTick_(it, now) {
 }
 
 /* يشتغل تلقائي كل ٥ دقايق (من setup) */
+function nightTick_(now) { // بالليل: بس تذكير الرضعة والحفاظة
+  const notes = [];
+  readAll_().forEach(function (it) {
+    if (!NIGHT_IDS[it.id] || it.done || !it.next || it.next > now + 60000) return;
+    notes.push({ to: 'all', title: '💙 ' + it.title, body: (SECTION_NAMES[it.section] || '🧠') + (it.note ? '\n' + it.note : '') });
+    it.sent = now; it.next = 0; writeRow_(it);
+  });
+  if (notes.length) pushSend_(notes, true);
+}
 function tick() {
   const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return;
   try {
     const now = Date.now(), notes = [];
-    if (quiet_(now)) return;
+    if (quiet_(now)) { nightTick_(now); return; }
     const pr = PropertiesService.getScriptProperties(), def = JSON.parse(pr.getProperty('DEFER') || '[]');
     if (def.length) { pr.deleteProperty('DEFER'); notes.push.apply(notes, def); }
     notes.push.apply(notes, sultanTick_(now));
@@ -315,10 +325,10 @@ function pushSub_(req) {
   return { ok: true };
 }
 /* يحفظ نص التنبيه بالشيت ويرسل "دقّة" لكل جوال معني، والجوال يسحب النص */
-function pushSend_(notes) {
+function pushSend_(notes, force) {
   if (!notes.length) return 0;
   const now = Date.now();
-  if (quiet_(now)) { // وقت نوم: نأجلها لـ ٩ الصبح
+  if (quiet_(now) && !force) { // وقت نوم: نأجلها لـ ٩ الصبح
     const pr = PropertiesService.getScriptProperties(), d = JSON.parse(pr.getProperty('DEFER') || '[]');
     pr.setProperty('DEFER', JSON.stringify(d.concat(notes).slice(-30))); return 0;
   }
