@@ -66,6 +66,10 @@ input,textarea,select{font-family:inherit;font-size:17px;color:var(--ink)}
 .med .mi{font-size:24px;flex:none}.med .mx{flex:1}.med .mx b{display:block;font-size:16px;color:#2F4E75}.med .mx small{color:#7A8EA3;font-size:13px}
 .med .dots{display:flex;gap:4px;margin-top:4px}.med .dots i{width:12px;height:12px;border-radius:50%;background:#E3ECF5;display:block}.med .dots i.on{background:#4A9FDB}
 .med .gv{border:0;border-radius:14px;padding:10px 12px;font-family:inherit;font-size:15px;font-weight:700;background:#DDEFFC;color:#2F4E75;white-space:nowrap}.med .gv.ok{background:#DDF5EA;color:#22624A}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.st1{border-radius:16px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}.st1.fd{background:#EEF6FD}.st1.sp{background:#F1EEFC}.st1.dg{background:#EBF8F1}
+.st1 .sh{font-size:12px;font-weight:700;color:#5C7A99}.st1 .sb{font-size:20px;font-weight:800;color:#2F4E75;line-height:1.3}.st1 .ss{font-size:12px;color:#6F8297}
+.st1 .sf{font-size:11.5px;color:#5C7A99;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(47,78,117,.15)}.st1 .sf + .sf{border-top:0;margin-top:0;padding-top:0}
 .snz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px;margin-bottom:8px}
 .snz .sb{width:46px;height:46px;border-radius:14px;border:0;background:var(--accentL,#F1E8F6);color:var(--accent);font-size:24px;font-weight:700}
 .snz .sv{flex:1;text-align:center;font-weight:700;font-size:17px}.snz .sv small{display:block;font-size:12px;color:var(--muted);font-weight:500}
@@ -230,7 +234,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-20i";
+const BUILD = "2026-12-20j";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -878,17 +882,22 @@ function trkToday(){
 }
 function trackCard(link){
   const of = openFeed(), ld = trkAll("s_diaper")[0], lf = trkAll("s_feed").find(i => i !== of), os = openSleep(), ls = trkAll("s_sleep").find(i => sleepEnd(i)), td = trkToday();
-  const L = [];
-  if(of) L.push(`🍼 يرضع من <b>${t12(of.time)}</b> · صار له ${durTxt(Date.now() - trkTs(of))}`);
-  L.push(lf ? `🍼 آخر رضعة${parseG(lf.note).q ? " (" + FDQ[parseG(lf.note).q].slice(3) + (parseG(lf.note).a ? " · " + ar(parseG(lf.note).a) + " مل" : "") + ")" : ""}: <b>${parseG(lf.note).u ? "وقف " + t12(lf.time) : t12(lf.time) + (feedEnd(lf) ? " ← " + t12(hmNow(new Date(feedEnd(lf)))) : "")}</b>${lf.date !== ymd(new Date()) ? " (" + fmtDate(lf.date) + ")" : ""} · ${agoTxt(trkTs(lf))}` : of ? "" : "🍼 ما سجلنا رضعات للحين"); if(!L[L.length - 1]) L.pop();
-  if(os) L.push(`😴 نايم من <b>${t12(os.time)}</b> · صار له ${durTxt(Date.now() - trkTs(os))}`);
-  else if(ls) L.push(`💤 آخر نومة: <b>${t12(ls.time)} ← ${t12(hmNow(new Date(sleepEnd(ls))))}</b> (${durTxt(sleepEnd(ls) - trkTs(ls))})`);
-  if(ld) L.push(`🧷 آخر حفاظة${parseG(ld.note).t ? " (" + DPT[parseG(ld.note).t].replace(/^\S+ /, "") + ")" : ""}: <b>${t12(ld.time)}</b>${ld.date !== ymd(new Date()) ? " (" + fmtDate(ld.date) + ")" : ""} · ${agoTxt(trkTs(ld))}`);
-  const nx = ["auto_feed", "auto_diaper"].map(id => ITEMS.find(i => i.id === id && !i.done && i.date)).map((r, j) => r ? (j ? "🧷 الحفاظة " : "🍼 الرضعة ") + "<b>" + t12(r.time) + "</b>" : "").filter(Boolean);
-  if(nx.length) L.push("⏰ التذكير الجاي: " + nx.join(" · "));
-  if(td.feeds || td.sleep || td.diapers) L.push(`📅 اليوم: ${ar(td.feeds)} ${td.feeds === 1 ? "رضعة" : "رضعات"}${td.sleep ? " · نام " + durTxt(td.sleep) : ""}${td.diapers ? " · " + ar(td.diapers) + " حفاظة" : ""}`);
+  const nxt = id => { const r = ITEMS.find(i => i.id === id && !i.done && i.date); return r ? `<div class="sf">⏰ الجاية ${t12(r.time)}</div>` : ""; };
+  const day = (it, t) => it.date !== ymd(new Date()) ? `<div class="ss">${it.date === ymd(new Date(Date.now() - 864e5)) ? "أمس" : fmtDate(it.date)}</div>` : "";
+  let f;
+  if(of) f = `<div class="sh">🍼 يرضع الحين</div><div class="sb">${t12(of.time)}</div><div class="ss">صار له ${durTxt(Date.now() - trkTs(of))}</div>`;
+  else if(lf){ const g = parseG(lf.note); f = `<div class="sh">🍼 آخر رضعة</div><div class="sb">${t12(lf.time)}</div>${day(lf)}<div class="ss">${agoTxt(trkTs(lf))}</div>${g.q ? `<div class="ss">${FDQ[g.q].slice(3)}${g.a ? " · " + ar(g.a) + " مل" : ""}</div>` : ""}`; }
+  else f = `<div class="sh">🍼 رضعة</div><div class="sb">—</div>`;
+  f += nxt("auto_feed") + `<div class="sf">اليوم: ${ar(td.feeds)}</div>`;
+  let sl;
+  if(os) sl = `<div class="sh">😴 نايم الحين</div><div class="sb">${t12(os.time)}</div><div class="ss">صار له ${durTxt(Date.now() - trkTs(os))}</div>`;
+  else if(ls) sl = `<div class="sh">☀️ صاحي</div><div class="sb">${t12(hmNow(new Date(sleepEnd(ls))))}</div><div class="ss">نام ${durTxt(sleepEnd(ls) - trkTs(ls))}</div>`;
+  else sl = `<div class="sh">💤 نوم</div><div class="sb">—</div>`;
+  sl += `<div class="sf">اليوم: ${td.sleep ? durTxt(td.sleep) : "٠"}</div>`;
+  let dp = ld ? `<div class="sh">🧷 آخر حفاظة</div><div class="sb">${t12(ld.time)}</div>${day(ld)}<div class="ss">${agoTxt(trkTs(ld))}</div>${parseG(ld.note).t ? `<div class="ss">${DPT[parseG(ld.note).t].replace(/^\S+ /, "")}</div>` : ""}` : `<div class="sh">🧷 حفاظة</div><div class="sb">—</div>`;
+  dp += nxt("auto_diaper") + `<div class="sf">اليوم: ${ar(td.diapers)}</div>`;
   return `<div class="trk"><div class="bt"><button class="tb" onclick="trkForm('feed')">🍼 بدأ يرضع</button><button class="tb ${of ? "wk" : ""}" onclick="trkForm('feedstop')">✋ وقف الرضاعة</button><button class="tb sl" onclick="trkForm('sleep')">💤 نام</button><button class="tb ${os ? "wk" : "sl"}" style="${os ? "" : "opacity:.6"}" onclick="trkForm('wake')">☀️ صحى</button><button class="tb dp" onclick="trkForm('diaper')">🧷 غيّرنا الحفاظة</button></div>
-    <div class="last">${L.join("<br>")}</div>${link ? `<button class="all" onclick="go('sec',{k:'s_track'})">📋 السجل كامل ←</button>` : ""}</div>`;
+    <div class="stat"><div class="st1 fd">${f}</div><div class="st1 sp">${sl}</div><div class="st1 dg">${dp}</div></div>${link ? `<button class="all" onclick="go('sec',{k:'s_track'})">📋 السجل كامل ←</button>` : ""}</div>`;
 }
 /* رضع الحين / غيرنا الحفاظة: يسأل كاملة ولا نصها، بول ولا براز، والوقت ينحفظ من لحظة الضغط */
 const FDQ = {f: "🍼 كاملة", h: "🌗 نصها"};
