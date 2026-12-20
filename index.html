@@ -230,7 +230,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-20g";
+const BUILD = "2026-12-20h";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -887,7 +887,7 @@ function trackCard(link){
   const nx = ["auto_feed", "auto_diaper"].map(id => ITEMS.find(i => i.id === id && !i.done && i.date)).map((r, j) => r ? (j ? "🧷 الحفاظة " : "🍼 الرضعة ") + "<b>" + t12(r.time) + "</b>" : "").filter(Boolean);
   if(nx.length) L.push("⏰ التذكير الجاي: " + nx.join(" · "));
   if(td.feeds || td.sleep || td.diapers) L.push(`📅 اليوم: ${ar(td.feeds)} ${td.feeds === 1 ? "رضعة" : "رضعات"}${td.sleep ? " · نام " + durTxt(td.sleep) : ""}${td.diapers ? " · " + ar(td.diapers) + " حفاظة" : ""}`);
-  return `<div class="trk"><div class="bt">${of ? `<button class="tb wk" onclick="trkForm('feedstop')">✋ وقف الرضاعة</button>` : `<button class="tb" onclick="trkForm('feed')">🍼 رضعة</button>`}${os ? `<button class="tb wk" onclick="trkForm('wake')">☀️ صحى</button>` : `<button class="tb sl" onclick="trkForm('sleep')">💤 نام</button>`}<button class="tb dp" onclick="trkForm('diaper')">🧷 غيّرنا الحفاظة</button></div>
+  return `<div class="trk"><div class="bt"><button class="tb" onclick="trkForm('feed')">🍼 بدأ يرضع</button><button class="tb ${of ? "wk" : ""}" style="${of ? "" : "opacity:.6"}" onclick="trkForm('feedstop')">✋ وقف الرضاعة</button><button class="tb sl" onclick="trkForm('sleep')">💤 نام</button><button class="tb ${os ? "wk" : "sl"}" style="${os ? "" : "opacity:.6"}" onclick="trkForm('wake')">☀️ صحى</button><button class="tb dp" onclick="trkForm('diaper')">🧷 غيّرنا الحفاظة</button></div>
     <div class="last">${L.join("<br>")}</div>${link ? `<button class="all" onclick="go('sec',{k:'s_track'})">📋 السجل كامل ←</button>` : ""}</div>`;
 }
 /* رضع الحين / غيرنا الحفاظة: يسأل كاملة ولا نصها، بول ولا براز، والوقت ينحفظ من لحظة الضغط */
@@ -1035,22 +1035,24 @@ function trkForm(kind){
   const tin = (id, lbl, v, hint) => `<div class="lbl">${lbl}${hint ? ` <small style="font-weight:400;color:#8a8190">(${hint})</small>` : ""}</div><input class="inp" type="time" id="${id}" value="${v || ""}" style="font-size:22px;text-align:center">`;
   const chips = (o, key) => `<div class="pick" id="f_${key}">${Object.keys(o).map(k => `<button class="pk" data-v="${k}" onclick="tfChip('${key}','${k}')">${o[k]}</button>`).join("")}</div>`;
   let title, body;
-  if(kind === "feed" || kind === "feedstop"){
-    const st = kind === "feedstop" && of;
-    title = st ? "✋ وقف الرضاعة" : "🍼 رضعة";
-    body = tin("f_s", "🍼 بدأ يرضع الساعة", st ? of.time : now) + tin("f_e", "✋ وقف الساعة", st ? now : "", st ? "" : "اتركيها فاضية إذا لسا يرضع") +
+  if(kind === "feedstop" && !of){ toast("ما فيه رضعة بادية، اضغطي «بدأ يرضع» أول"); return; }
+  if(kind === "wake" && !os){ toast("ما فيه نومة مسجلة، اضغطي «نام» أول"); return; }
+  if(kind === "feed"){ title = "🍼 بدأ يرضع"; body = tin("f_s", "🕒 الساعة كم بدأ؟", now); }
+  else if(kind === "feedstop"){
+    title = "✋ وقف الرضاعة";
+    body = `<div class="hint" style="margin:0 0 8px">بدأ ${t12(of.time)}</div>` + `<input type="hidden" id="f_s" value="${of.time}">` + tin("f_e", "🕒 الساعة كم وقف؟", now) +
       `<div class="lbl">كم شرب؟</div>` + chips(FDQ, "q") + `<div id="f_mlb" class="hide"><div class="lbl">🍼 كم مل شرب؟</div><input class="inp" id="f_ml" type="number" inputmode="numeric" placeholder="مثلًا ٦٠" style="font-size:22px;text-align:center"></div>`;
-  } else if(kind === "sleep" || kind === "wake"){
-    const st = kind === "wake" && os;
-    title = st ? "☀️ صحى" : "💤 نام";
-    body = tin("f_s", "💤 نام الساعة", st ? os.time : now) + tin("f_e", "☀️ صحى الساعة", st ? now : "", st ? "" : "اتركيها فاضية إذا لسا نايم");
+  } else if(kind === "sleep"){ title = "💤 نام"; body = tin("f_s", "🕒 الساعة كم نام؟", now); }
+  else if(kind === "wake"){
+    title = "☀️ صحى";
+    body = `<div class="hint" style="margin:0 0 8px">نام ${t12(os.time)}</div><input type="hidden" id="f_s" value="${os.time}">` + tin("f_e", "🕒 الساعة كم صحى؟", now);
   } else if(kind === "diaper"){
     title = "🧷 غيّرنا الحفاظة"; body = tin("f_s", "🕒 الساعة كم؟", now) + `<div class="lbl">وش كانت؟</div>` + chips(DPT, "t");
   } else {
     const m = MEDS.find(x => "dose:" + x.k === kind); if(!m) return;
     title = m.e + " " + m.n; body = `<div class="hint" style="margin:0 0 8px">${m.d}${medToday(m.k).length >= m.times.length ? " · خذاه اليوم كامل، هذي بتنحسب زيادة" : ""}</div>` + tin("f_s", "🕒 خذاه الساعة", now);
   }
-  openSheet(title, body + `<div class="hint" style="margin-top:10px">تقدرين تغيرين الوقت قبل ما تحفظين</div><button class="btn" onclick="trkFormSave()">احفظي ✓</button>`);
+  openSheet(title, body + `<button class="btn" onclick="trkFormSave()">احفظي ✓</button>`);
 }
 function tfChip(key, v){
   TF[key] = TF[key] === v ? "" : v;
@@ -1059,7 +1061,8 @@ function tfChip(key, v){
 }
 function trkFormSave(){
   const k = TF.kind, sv = $("f_s").value; if(!sv){ toast("حطي الوقت"); return; }
-  const sd = tfDT(sv), date = ymd(sd), time = hmNow(sd);
+  const base0 = TF.kind === "feedstop" ? openFeed() : TF.kind === "wake" ? openSleep() : null;
+  const sd = base0 ? new Date(trkTs(base0)) : tfDT(sv), date = ymd(sd), time = hmNow(sd);
   let ed = null; const ev = $("f_e") && $("f_e").value;
   if(ev){ ed = tfDT(ev, date); if(ed <= sd) ed.setDate(ed.getDate() + 1); if(ed.getTime() > Date.now() + 6e4){ toast("وقت الوقوف لسا ما جا 🙂"); return; } }
   if((k === "feedstop" || k === "wake") && !ed){ toast(k === "wake" ? "حطي الساعة كم صحى" : "حطي الساعة كم وقف"); return; }
@@ -1067,7 +1070,7 @@ function trkFormSave(){
   const sec = /^feed/.test(k) ? "s_feed" : /^(sleep|wake)$/.test(k) ? "s_sleep" : k === "diaper" ? "s_diaper" : "s_dose";
   const g = base ? parseG(base.note) : {}; delete g.o;
   if(ed) g.e = ymd(ed) + "T" + hmNow(ed); else if(sec === "s_feed") g.o = 1;
-  if(sec === "s_feed"){ if(TF.q) g.q = TF.q; const ml = $("f_ml").value.trim(); if(TF.q === "h" && ml) g.a = ml; }
+  if(sec === "s_feed"){ if(TF.q) g.q = TF.q; const ml = $("f_ml") ? $("f_ml").value.trim() : ""; if(TF.q === "h" && ml) g.a = ml; }
   if(sec === "s_diaper" && TF.t) g.t = TF.t;
   let title = TRKT[sec];
   if(sec === "s_dose"){ const m = MEDS.find(x => "dose:" + x.k === k); g.m = m.k; title = m.e + " " + m.n; }
