@@ -230,7 +230,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-20c";
+const BUILD = "2026-12-20d";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -1007,7 +1007,7 @@ setInterval(() => { if(!document.hidden && !$("sheet").classList.contains("on") 
 /* ---------- قطراته اليومية ---------- */
 const MEDS = [
   {k: "vitd", e: "☀️", n: "فيتامين د", d: "٤ قطرات · مرة باليوم", times: ["10:00"]},
-  {k: "prob", e: "💧", n: "البكتيريا النافعة", d: "٣ نقط · مرة باليوم", times: ["10:00"]},
+  {k: "prob", e: "💧", n: "البكتيريا النافعة", d: "٣ نقط · مرة باليوم", times: ["18:00"]},
   {k: "nose", e: "👃🏻", n: "قطرة الخشم", d: "قطرة بكل فتحة · ٣ مرات باليوم", times: ["09:00", "15:00", "21:00"]}
 ];
 const medToday = k => ITEMS.filter(i => i.section === "s_dose" && i.date === ymd(new Date()) && parseG(i.note).m === k).sort((a, b) => trkTs(a) - trkTs(b));
@@ -1042,7 +1042,11 @@ function medRemind(k){
     upsertLocal(item); if(apiUrl()) queue({action:"upsert", item, quiet: true});
   });
 }
-function medSeed(){ if(store.get("medSeed", 0) || (apiUrl() && !store.get("lastPull", 0))) return; store.set("medSeed", 1); MEDS.forEach(m => medRemind(m.k)); }
+function medSeed(){
+  if(!store.get("medFix1", 0) && !(apiUrl() && !store.get("lastPull", 0))){ store.set("medFix1", 1); // البكتيريا النافعة صارت ٦ المغرب (منفصلة عن فيتامين د)
+    const c = ITEMS.find(x => x.id === "auto_med_prob_0");
+    if(c && c.time === "10:00"){ const it = {id: c.id, time: "18:00"}; upsertLocal(it); if(apiUrl()) queue({action:"upsert", item: it, quiet: true}); } }
+  if(store.get("medSeed", 0) || (apiUrl() && !store.get("lastPull", 0))) return; store.set("medSeed", 1); MEDS.forEach(m => medRemind(m.k)); }
 
 /* ---------- الصور ---------- */
 const IMG = {};
