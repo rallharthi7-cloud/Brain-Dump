@@ -230,7 +230,7 @@ body.sultan{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <script>
 /* ============ Brain Dump 🧠 ============ */
 function store_get0(k, d){ try{ const v = localStorage.getItem("bd_" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-const BUILD = "2026-12-20e";
+const BUILD = "2026-12-20f";
 let SULTAN = store_get0("sultan", {birth:"", due:""}); // تجي من قوقل شيت (مو بالكود العام)
 const SECTIONS = [
   {k:"imp", e:"⭐", n:"أشياء مهمة عامة", s:"مهمة"},
@@ -880,7 +880,7 @@ function trackCard(link){
   const of = openFeed(), ld = trkAll("s_diaper")[0], lf = trkAll("s_feed").find(i => i !== of), os = openSleep(), ls = trkAll("s_sleep").find(i => sleepEnd(i)), td = trkToday();
   const L = [];
   if(of) L.push(`🍼 يرضع من <b>${t12(of.time)}</b> · صار له ${durTxt(Date.now() - trkTs(of))}`);
-  L.push(lf ? `🍼 آخر رضعة${parseG(lf.note).q ? " (" + FDQ[parseG(lf.note).q].slice(3) + ")" : ""}: <b>${t12(lf.time)}${feedEnd(lf) ? " ← " + t12(hmNow(new Date(feedEnd(lf)))) : ""}</b>${lf.date !== ymd(new Date()) ? " (" + fmtDate(lf.date) + ")" : ""} · ${agoTxt(trkTs(lf))}` : of ? "" : "🍼 ما سجلنا رضعات للحين"); if(!L[L.length - 1]) L.pop();
+  L.push(lf ? `🍼 آخر رضعة${parseG(lf.note).q ? " (" + FDQ[parseG(lf.note).q].slice(3) + (parseG(lf.note).a ? " · " + ar(parseG(lf.note).a) + " مل" : "") + ")" : ""}: <b>${t12(lf.time)}${feedEnd(lf) ? " ← " + t12(hmNow(new Date(feedEnd(lf)))) : ""}</b>${lf.date !== ymd(new Date()) ? " (" + fmtDate(lf.date) + ")" : ""} · ${agoTxt(trkTs(lf))}` : of ? "" : "🍼 ما سجلنا رضعات للحين"); if(!L[L.length - 1]) L.pop();
   if(os) L.push(`😴 نايم من <b>${t12(os.time)}</b> · صار له ${durTxt(Date.now() - trkTs(os))}`);
   else if(ls) L.push(`💤 آخر نومة: <b>${t12(ls.time)} ← ${t12(hmNow(new Date(sleepEnd(ls))))}</b> (${durTxt(sleepEnd(ls) - trkTs(ls))})`);
   if(ld) L.push(`🧷 آخر حفاظة${parseG(ld.note).t ? " (" + DPT[parseG(ld.note).t].replace(/^\S+ /, "") + ")" : ""}: <b>${t12(ld.time)}</b>${ld.date !== ymd(new Date()) ? " (" + fmtDate(ld.date) + ")" : ""} · ${agoTxt(trkTs(ld))}`);
@@ -899,16 +899,25 @@ function trkAsk(kind){
   openSheet(fd ? "🍼 كم شرب؟" : "🧷 وش كانت؟", `<div class="hint" style="margin:0 0 12px">${of ? "بدأ " + t12(of.time) + " ← وقف " + t12(hmNow(new Date(TRKAT))) + " (" + durTxt(TRKAT - trkTs(of)) + ")" : "الوقت: " + t12(hmNow(new Date(TRKAT)))}</div>
     <div class="trk" style="box-shadow:none;padding:0;background:none"><div class="bt">${Object.keys(opts).map((k, i, a) => `<button class="tb ${kind === "diaper" ? "dp" : ""}" style="${kind === "diaper" && i < a.length - 1 ? "grid-column:auto" : ""}" onclick="trkPick('${kind}','${key}','${k}')">${opts[k]}</button>`).join("")}</div></div>`);
 }
-function trkPick(kind, key, v){ closeSheet(); trkNow(kind, {[key]: v}, TRKAT); }
+function trkPick(kind, key, v){
+  if(kind === "feedstop" && v === "h" && !$("t_ml")){ // نصها: كم مل؟
+    $("sheet").querySelector(".trk").insertAdjacentHTML("afterend", `<div class="lbl">🍼 كم مل شرب؟</div><input class="inp" id="t_ml" type="number" inputmode="numeric" placeholder="مثلًا ٦٠" style="font-size:22px;text-align:center">
+      <button class="btn" onclick="trkPick('feedstop','q','h')">احفظي ✓</button>`);
+    $("sheet").querySelectorAll(".trk .tb").forEach(b => b.style.opacity = b.textContent.includes("نصها") ? 1 : .45);
+    setTimeout(() => $("t_ml").focus(), 50); return;
+  }
+  const ex = {[key]: v}, ml = $("t_ml") && $("t_ml").value.trim(); if(ml) ex.a = ml;
+  closeSheet(); trkNow(kind, ex, TRKAT);
+}
 function trkNow(kind, extra, atMs){
   if((kind === "feedstop" || kind === "diaper") && !extra) return trkAsk(kind);
   const d = new Date(atMs || Date.now()), date = ymd(d), time = hmNow(d);
   let item;
   if(kind === "feedstop"){
     const of = openFeed(); if(!of) return;
-    const g = parseG(of.note); delete g.o; g.e = date + "T" + time; g.q = extra.q;
+    const g = parseG(of.note); delete g.o; g.e = date + "T" + time; g.q = extra.q; if(extra.a) g.a = extra.a;
     item = {...of, note: trkNote(g)};
-    toast("🍼 انحفظت: " + FDQ[extra.q].slice(3) + " · من " + t12(of.time) + " لين " + t12(time) + " ✓");
+    toast("🍼 انحفظت: " + FDQ[extra.q].slice(3) + (extra.a ? " (" + ar(extra.a) + " مل)" : "") + " · من " + t12(of.time) + " لين " + t12(time) + " ✓");
   } else if(kind === "wake"){
     const os = openSleep(); if(!os) return;
     const g = parseG(os.note); g.e = date + "T" + time;
